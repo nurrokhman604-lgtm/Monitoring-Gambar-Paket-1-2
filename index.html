@@ -1,1114 +1,1314 @@
-<!doctype html>
-<html lang="id">
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Monitoring Gambar Oplah 4</title>
-<!-- Font Inter untuk tipografi modern yang bersih -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    box-sizing: border-box;
-    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
-    /* Tema Gelap (Default) - Liquid Glass */
-    --bg: radial-gradient(at 20% 0%, #243b6b, #090e1a 72%);
-    --card: rgba(255, 255, 255, 0.06);
-    --card-hover: rgba(255, 255, 255, 0.11);
-    --line: rgba(255, 255, 255, 0.14);
-    --fg: #eef3ff;
-    --mut: #9db0d1;
-    --rail: #ffffff;
-    --ink: #111a2e;
-    --accent: #ffc36b;
-    --accent-2: #6eb5ff;
-    --ok-bg: rgba(74, 222, 128, 0.18);
-    --ok-fg: #6ee7b7;
-    --bl-bg: rgba(96, 165, 250, 0.18);
-    --bl-fg: #93c5fd;
-    --warn-bg: rgba(251, 191, 36, 0.18);
-    --warn-fg: #fcd34d;
-    --rv-bg: rgba(248, 113, 113, 0.18);
-    --rv-fg: #fca5a5;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dashboard Monitoring Gambar — Oplah Tahap 4</title>
+  <!-- Chart.js untuk visualisasi grafik interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Variabel Tema Dark Mode & Light Mode (Persis Sidebar Kaca Oplah) */
+    :root {
+      box-sizing: border-box;
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+      --bg: radial-gradient(at 30% 0, #4a6a9c, #0b1022 65%);
+      --glass: linear-gradient(#5b93dbee, #35558acc 35%, #1c2233dd);
+      --rail: #fff;
+      --ink: #111a2e;
+      --fg: #fff;
 
-  :root[data-theme="light"] {
-    /* Tema Terang - Liquid Glass */
-    --bg: radial-gradient(at 20% 0%, #eef5ff, #c5d6ee 80%);
-    --card: rgba(255, 255, 255, 0.72);
-    --card-hover: rgba(255, 255, 255, 0.9);
-    --line: rgba(27, 51, 85, 0.14);
-    --fg: #14213a;
-    --mut: #4d5f7d;
-    --ok-bg: #d1fae5;
-    --ok-fg: #065f46;
-    --bl-bg: #dbeafe;
-    --bl-fg: #1e40af;
-    --warn-bg: #fef3c7;
-    --warn-fg: #92400e;
-    --rv-bg: #fee2e2;
-    --rv-fg: #991b1b;
-  }
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-bg-hover: rgba(255, 255, 255, 0.13);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --input-bg: rgba(11, 16, 34, 0.55);
+      --table-head: rgba(15, 23, 42, 0.92);
+      --row-border: rgba(255, 255, 255, 0.09);
+      --row-hover: rgba(255, 255, 255, 0.06);
+      --muted: rgba(255, 255, 255, 0.72);
+      --accent-blue: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-indigo: #a5b4fc;
+      --chart-grid: rgba(255, 255, 255, 0.09);
+      --chart-tick: #cbd5e1;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
+    :root[data-theme="light"] {
+      --bg: radial-gradient(at 30% 0, #e8f2ff, #a9bfdd 70%);
+      --glass: linear-gradient(#3f7fd0, #5c83bd 45%, #7b8fb3);
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-bg-hover: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(255, 255, 255, 0.75);
+      --input-bg: rgba(255, 255, 255, 0.85);
+      --table-head: rgba(235, 243, 255, 0.96);
+      --row-border: rgba(17, 26, 46, 0.09);
+      --row-hover: rgba(63, 127, 208, 0.08);
+      --fg: #111a2e;
+      --muted: rgba(17, 26, 46, 0.68);
+      --accent-blue: #0284c7;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-indigo: #4f46e5;
+      --chart-grid: rgba(17, 26, 46, 0.1);
+      --chart-tick: #334155;
+      --shadow-card: 0 12px 30px rgba(17, 26, 46, 0.1);
+    }
 
-  body {
-    background: var(--bg) fixed;
-    color: var(--fg);
-    min-height: 100vh;
-    padding: 20px 18px 40px 96px;
-    font-size: 14px;
-    line-height: 1.5;
-    transition: background 0.3s, color 0.3s;
-    overflow-x: hidden;
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
 
-  /* Liquid Glass Auto-Hide Sidebar */
-  aside {
-    position: fixed;
-    z-index: 30;
-    left: 12px;
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    width: 266px;
-    border-radius: 30px;
-    background: linear-gradient(165deg, rgba(91, 147, 219, 0.92), rgba(53, 85, 138, 0.94) 38%, rgba(22, 28, 44, 0.96));
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    color: #fff;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    overflow: hidden;
-    transition: width 0.42s cubic-bezier(0.3, 1.2, 0.4, 1);
-  }
+    html, body {
+      height: 100%;
+    }
 
-  .col {
-    position: absolute;
-    inset: 0 60px 0 0;
-    padding: 16px 12px;
-    overflow: hidden auto;
-    transition: right 0.42s;
-  }
+    body {
+      background: var(--bg);
+      background-attachment: fixed;
+      display: flex;
+      padding: 14px;
+      gap: 20px;
+      color: var(--fg);
+      overflow: hidden;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
 
-  .rail {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    right: 6px;
-    width: 52px;
-    background: var(--rail);
-    border-radius: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding-top: 12px;
-    transition: transform 0.38s ease;
-  }
+    /* ================= SIDEBAR KACA OPLAH ================= */
+    aside#s {
+      width: 250px;
+      height: 100%;
+      min-height: 500px;
+      flex: none;
+      position: relative;
+      border-radius: 30px;
+      background: var(--glass);
+      border: 1px solid #fff4;
+      box-shadow: 0 20px 50px #0006;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+      color: #fff;
+      transition: width 0.45s cubic-bezier(.3, 1.2, .4, 1);
+      z-index: 50;
+    }
 
-  button {
-    border: 0;
-    cursor: pointer;
-    font-size: 13px;
-    color: inherit;
-    background: var(--card);
-    transition: all 0.2s;
-  }
+    .col {
+      position: absolute;
+      inset: 0 60px 0 0;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: right 0.45s;
+    }
 
-  button:focus-visible, input:focus-visible, select:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+    .rail {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      right: 5px;
+      width: 55px;
+      background: var(--rail);
+      border-radius: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      transition: transform 0.4s;
+    }
 
-  .rail button {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    background: #eef2f8;
-    color: var(--ink);
-    font-size: 17px;
-    display: grid;
-    place-items: center;
-  }
+    aside button {
+      border: 0;
+      cursor: pointer;
+      font-size: 13px;
+      color: inherit;
+      background: #ffffff1c;
+      transition: transform 0.2s, color 0.3s, background 0.2s;
+    }
 
-  .rail button:hover {
-    background: #dce5f2;
-    transform: translateY(-1px);
-  }
+    .rail button {
+      width: 36px;
+      height: 36px;
+      border-radius: 13px;
+      background: #eef2f8;
+      color: var(--ink);
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+    }
 
-  .logo {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.22);
-    font-weight: 800;
-    font-size: 15px;
-    margin-bottom: 14px;
-    display: grid;
-    place-items: center;
-    letter-spacing: 0.5px;
-  }
+    .rail button:hover {
+      background: #dbe6f5;
+      transform: scale(1.06);
+    }
 
-  .logo.pinned {
-    background: var(--accent);
-    color: var(--ink);
-    box-shadow: 0 0 14px rgba(255, 195, 107, 0.55);
-  }
+    .head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      white-space: nowrap;
+    }
 
-  nav {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    position: relative;
-    margin-right: -12px;
-    padding-right: 12px;
-  }
+    .logo {
+      width: 42px;
+      height: 42px;
+      flex: none;
+      border-radius: 50%;
+      background: #ffffff30;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
 
-  nav button {
-    height: 42px;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 10px;
-    background: rgba(255, 255, 255, 0.12);
-    position: relative;
-    z-index: 1;
-    white-space: nowrap;
-    text-align: left;
-  }
+    .head small {
+      display: block;
+      opacity: 0.78;
+      font-size: 11px;
+    }
 
-  nav button:hover {
-    background: rgba(255, 255, 255, 0.22);
-  }
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
 
-  nav b {
-    width: 26px;
-    flex: none;
-    font-size: 12px;
-    text-align: center;
-  }
+    nav button {
+      height: 40px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 13px;
+      text-align: left;
+      white-space: nowrap;
+      position: relative;
+      z-index: 1;
+      font-weight: 500;
+    }
 
-  nav button.on {
-    background: none;
-    color: var(--ink);
-    font-weight: 700;
-  }
+    nav button b {
+      width: 18px;
+      flex: none;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+    }
 
-  #pill {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 42px;
-    background: var(--rail);
-    border-radius: 18px 0 0 18px;
-    transition: transform 0.42s cubic-bezier(0.3, 1.3, 0.4, 1);
-  }
+    nav button.on {
+      color: var(--ink);
+      background: none;
+      font-weight: 600;
+    }
 
-  #pill:before, #pill:after {
-    content: "";
-    position: absolute;
-    right: 0;
-    width: 14px;
-    height: 14px;
-    background: radial-gradient(circle at 0 0, transparent 13.5px, var(--rail) 14px);
-  }
+    #pill {
+      position: absolute;
+      left: 0;
+      right: -12px;
+      height: 40px;
+      background: var(--rail);
+      border-radius: 18px 0 0 18px;
+      transition: transform 0.45s cubic-bezier(.3, 1.3, .4, 1), all 0.45s;
+    }
 
-  #pill:before { bottom: 100%; }
-  #pill:after { top: 100%; transform: scaleY(-1); }
+    #pill:before, #pill:after {
+      content: "";
+      position: absolute;
+      right: 0;
+      width: 16px;
+      height: 16px;
+      background: radial-gradient(circle at 0 0, #0000 15.5px, var(--rail) 16px);
+    }
 
-  /* Mode Sidebar Ciut (Mini) */
-  aside.mini { width: 68px; }
-  aside.mini .col { right: 0; }
-  aside.mini .rail { transform: translateX(76px); }
-  aside.mini .txt { display: none; }
-  aside.mini nav { margin: 0; padding: 0; align-items: center; }
-  aside.mini nav button { width: 42px; border-radius: 50%; justify-content: center; padding: 0; }
-  aside.mini #pill { right: auto; left: 50%; margin-left: -21px; width: 42px; border-radius: 50%; }
-  aside.mini #pill:before, aside.mini #pill:after { display: none; }
+    #pill:before { bottom: 100%; }
+    #pill:after { top: 100%; transform: scaleY(-1); }
 
-  /* Main Layout */
-  header.top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
+    /* Mode Mini Otomatis */
+    .mini { width: 68px !important; }
+    .mini .col { right: 0; padding-inline: 12px; }
+    .mini .rail { transform: translateX(75px); }
+    .mini .txt { display: none; }
+    .mini nav button {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      padding: 0;
+      justify-content: center;
+    }
+    .mini #pill {
+      right: 0;
+      height: 42px;
+      border-radius: 50%;
+    }
+    .mini #pill:before, .mini #pill:after { display: none; }
+    .mini nav button:hover { transform: scale(1.18); }
+    .mini nav button:has(+ button:hover),
+    .mini nav button:hover + button { transform: scale(1.08); }
 
-  h1 {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-  }
+    /* ================= AREA KONTEN UTAMA ================= */
+    main {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      padding: 6px 6px 32px 0;
+      scroll-behavior: smooth;
+    }
 
-  small, .mut {
-    color: var(--mut);
-    font-size: 12.5px;
-  }
+    main::-webkit-scrollbar { width: 7px; }
+    main::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 99px;
+    }
 
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    font-size: 12px;
-    color: var(--mut);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
 
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #4ade80;
-    box-shadow: 0 0 8px #4ade80;
-  }
+    .topbar h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
 
-  .dot.loading {
-    background: #fbbf24;
-    box-shadow: 0 0 8px #fbbf24;
-    animation: pulse 1s infinite;
-  }
+    .topbar p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
-  .dot.err {
-    background: #f87171;
-    box-shadow: 0 0 8px #f87171;
-  }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--fg);
+    }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
-  }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+    .dot.preview {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+    .dot.loading {
+      background: var(--accent-blue);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
 
-  /* Toolbar Filter & Pencarian */
-  .bar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin: 14px 0 18px;
-  }
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
 
-  .bar button.tab-btn {
-    padding: 8px 16px;
-    border-radius: 20px;
-    border: 1px solid var(--line);
-    font-weight: 500;
-    background: var(--card);
-    backdrop-filter: blur(10px);
-  }
+    /* Bar Koneksi Real-Time Google Apps Script */
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+    }
 
-  .bar button.tab-btn.on {
-    background: var(--accent);
-    color: var(--ink);
-    border-color: var(--accent);
-    font-weight: 700;
-  }
+    .sync-bar label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
 
-  input[type="search"], select {
-    padding: 9px 14px;
-    border-radius: 20px;
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: inherit;
-    backdrop-filter: blur(10px);
-    font-size: 13px;
-  }
+    .sync-input, .search-input, .select-input {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--fg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      outline: none;
+    }
 
-  input[type="search"] {
-    flex: 1;
-    min-width: 210px;
-  }
+    .sync-input {
+      flex: 1;
+      min-width: 220px;
+    }
 
-  select option {
-    background: #141c30;
-    color: #eef3ff;
-  }
+    .sync-input::placeholder, .search-input::placeholder {
+      color: var(--muted);
+      opacity: 0.75;
+    }
 
-  :root[data-theme="light"] select option {
-    background: #ffffff;
-    color: #14213a;
-  }
+    .sync-input:focus, .search-input:focus, .select-input:focus {
+      border-color: var(--accent-blue);
+    }
 
-  /* Cards & Grid */
-  .grid {
-    display: grid;
-    gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
+    .action-btn {
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
 
-  .c {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 16px 18px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: transform 0.2s, background 0.2s;
-  }
+    .action-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
 
-  .kpi strong {
-    display: block;
-    font-size: 30px;
-    font-weight: 800;
-    margin: 6px 0 2px;
-    line-height: 1.1;
-  }
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
 
-  .kpi .sub {
-    font-size: 12px;
-    color: var(--mut);
-  }
+    .kpi-card {
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      background: var(--card-bg-hover);
+    }
 
-  .section-title {
-    margin: 24px 0 10px;
-    font-size: 15px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+    .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
-  /* Accordion Set Pengajuan */
-  .set-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
 
-  .set-card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    overflow: hidden;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
 
-  .set-head {
-    padding: 14px 18px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    cursor: pointer;
-    background: rgba(255, 255, 255, 0.02);
-    transition: background 0.2s;
-  }
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
 
-  .set-head:hover {
-    background: var(--card-hover);
-  }
+    .chart-box h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
 
-  .set-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+    .chart-container {
+      position: relative;
+      height: 245px;
+      width: 100%;
+    }
 
-  .set-no {
-    font-size: 15px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+    /* Table */
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
 
-  .set-badges {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
+    .table-header h3 {
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
 
-  .set-body {
-    border-top: 1px solid var(--line);
-    padding: 0 14px 12px;
-    overflow-x: auto;
-  }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-  /* Tables */
-  .scroll {
-    overflow-x: auto;
-  }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 440px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 600px;
-  }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
 
-  th, td {
-    text-align: left;
-    padding: 10px 10px;
-    border-bottom: 1px solid var(--line);
-    vertical-align: top;
-  }
+    thead {
+      position: sticky;
+      top: 0;
+      background: var(--table-head);
+      z-index: 4;
+    }
 
-  tr:last-child td {
-    border-bottom: 0;
-  }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--row-border);
+    }
 
-  th {
-    color: var(--mut);
-    font-weight: 600;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-  }
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent-blue);
+      white-space: nowrap;
+      font-weight: 600;
+    }
 
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-  }
+    tbody tr:hover {
+      background: var(--row-hover);
+    }
 
-  /* Tags & Chips */
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    background: var(--warn-bg);
-    color: var(--warn-fg);
-  }
+    .text-right { text-align: right; }
 
-  .tag.ok { background: var(--ok-bg); color: var(--ok-fg); }
-  .tag.rv { background: var(--rv-bg); color: var(--rv-fg); }
-  .tag.bl { background: var(--bl-bg); color: var(--bl-fg); }
+    .progress-bar-bg {
+      width: 100%;
+      min-width: 80px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
 
-  .chip {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 600;
-    background: rgba(255, 255, 255, 0.09);
-    color: var(--fg);
-  }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald));
+    }
 
-  :root[data-theme="light"] .chip {
-    background: rgba(20, 33, 58, 0.08);
-  }
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .b-indigo { background: rgba(129, 140, 248, 0.2); color: #818cf8; }
+    .b-green { background: rgba(52, 211, 153, 0.2); color: #10b981; }
+    .b-amber { background: rgba(251, 191, 36, 0.22); color: #f59e0b; }
+    .b-rose { background: rgba(251, 113, 133, 0.22); color: #f43f5e; }
 
-  /* Progress bar */
-  .pbar-wrap {
-    height: 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
-    overflow: hidden;
-    margin-top: 4px;
-  }
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
 
-  :root[data-theme="light"] .pbar-wrap {
-    background: rgba(20, 33, 58, 0.1);
-  }
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-  .pbar {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent-2), var(--accent));
-    transition: width 0.5s ease;
-  }
+    .page-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--fg);
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
 
-  @media (max-width: 640px) {
-    body { padding: 16px 12px 32px 84px; }
-    h1 { font-size: 20px; }
-  }
-</style>
+    .tab-section { display: none; }
+    .tab-section.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.82rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 720px) {
+      body { padding: 10px; gap: 12px; }
+      .topbar h1 { font-size: 1.2rem; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- Auto-Hide Liquid Glass Sidebar -->
-<aside id="s" class="mini">
-  <div class="col">
-    <button class="logo" id="pin" title="Kunci / lepas sidebar" aria-label="Kunci sidebar">O4</button>
-    <nav id="n"><span id="pill"></span></nav>
-  </div>
-  <div class="rail">
-    <button id="th" title="Ganti tema gelap/terang" aria-label="Ganti tema">◐</button>
-    <button id="rf" title="Muat ulang data Google Sheet" aria-label="Muat ulang">↻</button>
-    <button id="cl" title="Ciutkan sidebar" aria-label="Ciutkan">‹</button>
-  </div>
-</aside>
-
-<main>
-  <header class="top">
-    <div>
-      <h1 id="h">Ringkasan Monitoring Gambar</h1>
-      <small id="sub-h">Monitoring Gambar Oplah Tahap 4</small>
+  <!-- ================= SIDEBAR KACA OPLAH ================= -->
+  <aside id="s">
+    <div class="col">
+      <div class="head">
+        <button class="logo" id="pin" aria-label="Kunci sidebar" title="Klik untuk kunci / lepas sidebar">O4</button>
+        <div class="txt">
+          <strong>Oplah Tahap 4</strong>
+          <small id="st">Monitoring gambar</small>
+        </div>
+      </div>
+      <nav id="n"><span id="pill"></span></nav>
     </div>
-    <div class="status-pill" id="st-wrap">
-      <span class="dot loading" id="st-dot"></span>
-      <span id="st" role="status">Menghubungkan ke Google Sheet…</span>
+    <div class="rail">
+      <button id="th" aria-label="Ganti tema" title="Ganti Tema Dark / Light">◐</button>
+      <button id="rf" aria-label="Muat ulang" title="Muat Ulang / Sinkron Data">↻</button>
+      <button id="cl" aria-label="Ciutkan" title="Ciutkan Sidebar">‹</button>
     </div>
-  </header>
-  <div id="v"></div>
-</main>
+  </aside>
 
-<script>
-// Konfigurasi Google Sheet dan Tab
-const SHEET_ID = '1-swLCm247F3ajl46pVFrNwzDb3lA3GfGecvieUg7DHQ';
-const TABS = ['MC-0', 'MC-1', 'MC-100', 'ABD'];
-const SHEET_PENGAJUAN = {
-  'MC-0': 'Pengajuan MC0',
-  'MC-1': 'Pengajuan MC-1',
-  'MC-100': 'Pengajuan MC-100',
-  'ABD': 'Pengajuan ABD'
-};
-const MENU = [
-  ['⌂', 'Ringkasan', 'Ringkasan status, total lembar & set pengajuan'],
-  ['✉', 'Pengajuan', 'Daftar per No. Pengajuan (1 surat = 1 set gambar)'],
-  ...TABS.map(t => [t.replace('MC-', ''), 'Daftar ' + t, 'Keseluruhan daftar gambar ' + t])
-];
+  <!-- ================= AREA KONTEN UTAMA ================= -->
+  <main>
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Overview Dashboard</h1>
+        <p id="pageSub">Ringkasan pengajuan gambar, persetujuan Balai, dan progres per lokasi pekerjaan.</p>
+      </div>
+      <div class="status-pill">
+        <span class="dot preview" id="syncDot"></span>
+        <span id="syncText">Snapshot Data (Preview)</span>
+      </div>
+    </header>
 
-// Utilitas singkat
-const $ = id => document.getElementById(id);
-const esc = x => String(x ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const yes = x => String(x).toUpperCase() === 'TRUE';
-
-// State aplikasi
-const P = {};        // Data pengajuan per MC/ABD (array of sets)
-const D = {};        // Daftar keseluruhan gambar per MC/ABD
-const err = {};      // Error per sheet
-let page = 0;        // 0: Ringkasan, 1: Pengajuan, 2..5: Daftar Gambar MC/ABD
-let activeTab = 'MC-0';
-let q = '';
-let statusFilter = 'SEMUA';
-let lokFilter = 'SEMUA';
-let busy = false;
-const openSets = new Set();
-
-/**
- * Membaca Google Sheet secara standalone menggunakan endpoint gviz/tq JSONP
- */
-async function readSheet(sheetName) {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const txt = await res.text();
-  const start = txt.indexOf('{');
-  const end = txt.lastIndexOf('}');
-  if (start < 0 || end < 0) throw new Error('Format respons tidak valid');
-  const json = JSON.parse(txt.substring(start, end + 1));
-  if (json.status === 'error') throw new Error(json.errors?.[0]?.message || 'Query error');
-  const cols = (json.table.cols || []).map(c => c ? (c.label || '') : '');
-  const rows = (json.table.rows || []).map(r => (r.c || []).map(cell => cell ? (cell.f ?? cell.v ?? '') : ''));
-  return cols.some(Boolean) ? [cols, ...rows] : rows;
-}
-
-/**
- * Parser tab Pengajuan: mengelompokkan 1 No. Pengajuan = 1 set gambar
- */
-function parsePengajuan(rows) {
-  const hIdx = rows.findIndex(r => r.some(cell => String(cell).trim() === 'No. Pengajuan'));
-  if (hIdx < 0) throw new Error('Kolom "No. Pengajuan" tidak ditemukan');
-  const H = rows[hIdx].map(c => String(c).trim());
-  const col = name => H.findIndex(h => h.toLowerCase() === name.toLowerCase());
-
-  const iNo = col('No. Pengajuan');
-  const iGbr = col('No. Gbr');
-  const iLbr = col('Jumlah Lembar');
-  const iLok = col('Lokasi');
-  const iJdl = col('Judul Gambar');
-  const iK = col('Konsultan');
-  const iB = col('Balai');
-  const iPos = col('Posisi Gambar');
-
-  const out = [];
-  let currentSet = null;
-
-  rows.slice(hIdx + 1).forEach(r => {
-    const noGbr = String(r[iGbr] ?? '').trim();
-    const rawNo = String(r[iNo] ?? '').trim();
-    if (!noGbr || noGbr.toLowerCase() === 'no. gbr') return;
-
-    const lembar = parseInt(String(r[iLbr] ?? '0').replace(/[^\d]/g, ''), 10) || 0;
-    const judul = String(r[iJdl] ?? '').trim();
-    const lok = String(r[iLok] ?? '').trim() || (judul.match(/D\.I\.?\s*[^,\n]+/i)?.[0] || '-');
-
-    const st = (yes(r[iB + 3]) || yes(r[iK + 3])) ? ['Revisi', 'rv']
-      : yes(r[iB + 2]) ? ['Disetujui Balai', 'ok']
-      : (r[iB] ? ['Diperiksa Balai', 'bl']
-      : yes(r[iK + 2]) ? ['Siap ke Balai', 'bl']
-      : ['Di Konsultan', '']);
-
-    const pos = ['Kontraktor', 'Konsultan', 'Balai'].filter((_, i) => yes(r[iPos + i])).join(', ') || '-';
-
-    const item = {
-      g: noGbr,
-      l: lembar,
-      judul,
-      lok,
-      kk: r[iK] || '',
-      kb: r[iK + 1] || '',
-      bk: r[iB] || '',
-      bb: r[iB + 1] || '',
-      st,
-      pos
-    };
-
-    if (rawNo && rawNo !== '-') {
-      const existing = out.find(s => s.no === rawNo);
-      if (existing) {
-        existing.items.push(item);
-        existing.totalLembar += lembar;
-        if (lok && lok !== '-' && !existing.lokSet.includes(lok)) existing.lokSet.push(lok);
-        currentSet = existing;
-      } else {
-        currentSet = {
-          no: rawNo,
-          items: [item],
-          totalLembar: lembar,
-          lokSet: lok && lok !== '-' ? [lok] : [],
-          judul,
-          kk: item.kk, kb: item.kb, bk: item.bk, bb: item.bb,
-          st,
-          pos
-        };
-        out.push(currentSet);
-      }
-    } else if (currentSet) {
-      currentSet.items.push(item);
-      currentSet.totalLembar += lembar;
-      if (lok && lok !== '-' && !currentSet.lokSet.includes(lok)) currentSet.lokSet.push(lok);
-    } else {
-      currentSet = {
-        no: '-',
-        items: [item],
-        totalLembar: lembar,
-        lokSet: lok && lok !== '-' ? [lok] : [],
-        judul,
-        kk: item.kk, kb: item.kb, bk: item.bk, bb: item.bb,
-        st,
-        pos
-      };
-      out.push(currentSet);
-    }
-  });
-
-  // Normalisasi status set berdasarkan item di dalamnya
-  out.forEach(s => {
-    const statuses = s.items.map(i => i.st[0]);
-    if (statuses.includes('Revisi')) s.st = ['Revisi', 'rv'];
-    else if (statuses.every(x => x === 'Disetujui Balai')) s.st = ['Disetujui Balai', 'ok'];
-    else if (statuses.includes('Diperiksa Balai')) s.st = ['Diperiksa Balai', 'bl'];
-    else if (statuses.includes('Siap ke Balai')) s.st = ['Siap ke Balai', 'bl'];
-    else s.st = ['Di Konsultan', ''];
-    s.lokText = s.lokSet.join(', ') || '-';
-  });
-
-  return out;
-}
-
-/**
- * Parser tab Daftar Keseluruhan Gambar per MC / ABD
- */
-function parseDaftar(rows) {
-  const out = [];
-  let lok = '-', pic = '';
-  rows.forEach(r => {
-    const colLok = String(r[2] ?? '').trim();
-    const colGbr = String(r[3] ?? '').trim();
-    const colNama = String(r[4] ?? '').trim();
-    const colPic = String(r[5] ?? '').trim();
-    if (colLok && colLok.toLowerCase() !== 'lokasi') {
-      lok = colLok;
-      if (colPic) pic = colPic;
-    }
-    if (colGbr && colGbr.toLowerCase() !== 'no. gbr') {
-      out.push({ lok, pic, g: colGbr, nama: colNama || '-' });
-    }
-  });
-  return out;
-}
-
-const totalLembarTab = t => (P[t] || []).reduce((s, set) => s + set.totalLembar, 0);
-const matches = (...fields) => !q.trim() || fields.join(' ').toLowerCase().includes(q.trim().toLowerCase());
-
-function statusMsg(t, k) {
-  const e = err[k + t];
-  return `<div class="c" style="margin-top:12px">
-    ${e ? `Gagal membaca lembar <b>${esc(t)}</b>: ${esc(e)}. Pastikan Google Sheet dapat diakses publik (Anyone with the link) lalu tekan tombol ↻.` : 'Memuat data dari Google Sheet…'}
-  </div>`;
-}
-
-/* --- Render Halaman Ringkasan --- */
-function renderRingkasan() {
-  const allSets = TABS.flatMap(t => P[t] || []);
-  const statusCount = {
-    'Disetujui Balai': 0,
-    'Diperiksa Balai': 0,
-    'Siap ke Balai': 0,
-    'Di Konsultan': 0,
-    'Revisi': 0
-  };
-  const lokSummary = {};
-
-  allSets.forEach(s => {
-    statusCount[s.st[0]] = (statusCount[s.st[0]] || 0) + 1;
-    s.items.forEach(it => {
-      const l = it.lok || '-';
-      if (!lokSummary[l]) lokSummary[l] = { lembar: 0, gbr: 0, disetujui: 0 };
-      lokSummary[l].lembar += it.l;
-      lokSummary[l].gbr += 1;
-      if (it.st[0] === 'Disetujui Balai') lokSummary[l].disetujui += it.l;
-    });
-  });
-
-  const maxLembarLok = Math.max(1, ...Object.values(lokSummary).map(x => x.lembar));
-
-  return `
-    <div class="grid">
-      ${TABS.map(t => {
-        const sets = P[t] || [];
-        const lbr = totalLembarTab(t);
-        const daftarCount = D[t] ? D[t].length : '–';
-        return `<div class="c kpi">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="chip">${t}</span>
-            <small>${P[t] ? sets.length + ' surat' : '–'}</small>
-          </div>
-          <strong>${P[t] ? lbr : '–'}</strong>
-          <div class="sub">lembar diajukan • ${daftarCount} gambar di daftar</div>
-        </div>`;
-      }).join('')}
+    <!-- Bar Koneksi Real-Time Google Apps Script Web App -->
+    <div class="glass sync-bar">
+      <label for="gasUrlInput">⚡ Google Apps Script URL:</label>
+      <input
+        type="url"
+        id="gasUrlInput"
+        class="sync-input"
+        placeholder="Tempel URL Web App (/exec) untuk sinkronisasi live..."
+      />
+      <button class="action-btn" id="syncBtn">Hubungkan &amp; Sinkron</button>
     </div>
 
-    <div class="section-title">Status Set Pengajuan (per No. Surat)</div>
-    <div class="grid">
-      ${Object.entries(statusCount).map(([k, v]) => {
-        const cls = k === 'Disetujui Balai' ? 'ok' : k === 'Revisi' ? 'rv' : k.includes('Balai') ? 'bl' : '';
-        return `<div class="c kpi">
-          <span class="tag ${cls}">${esc(k)}</span>
-          <strong>${v}</strong>
-          <div class="sub">set pengajuan (surat)</div>
-        </div>`;
-      }).join('')}
-    </div>
+    <!-- TAB 1: OVERVIEW DASHBOARD -->
+    <section id="tab-overview" class="tab-section active">
+      <div class="kpi-grid">
+        <div class="glass kpi-card">
+          <div class="kpi-label">Total Set Pengajuan</div>
+          <div class="kpi-value" id="kpiPengajuan" style="color: var(--accent-blue);">13</div>
+          <div class="kpi-sub">Set surat pengajuan unik</div>
+        </div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">Total Lembar Diajukan</div>
+          <div class="kpi-value" id="kpiLembar">509</div>
+          <div class="kpi-sub" id="kpiLembarSub">MC-0: 265 | MC-1: 244 | MC-100: 0 | ABD: 0</div>
+        </div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">Disetujui Balai</div>
+          <div class="kpi-value" id="kpiApproved" style="color: var(--accent-emerald);">110</div>
+          <div class="kpi-sub" id="kpiApprovedPct">21,6% dari total lembar diajukan</div>
+        </div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">Register Daftar Gambar</div>
+          <div class="kpi-value" id="kpiMaster" style="color: var(--accent-amber);">528</div>
+          <div class="kpi-sub" id="kpiMasterSub">MC-0: 260 | MC-1: 268 | MC-100: 0 | ABD: 0</div>
+        </div>
+      </div>
 
-    <div class="section-title">Rekap Lembar & Proporsi Persetujuan per Lokasi Pekerjaan</div>
-    <div class="c scroll">
-      ${Object.keys(lokSummary).length ? `<table>
-        <thead>
-          <tr>
-            <th>Lokasi</th>
-            <th class="num">Register Gambar</th>
-            <th class="num">Total Lembar</th>
-            <th class="num">Disetujui Balai</th>
-            <th style="width:200px">Proporsi</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${Object.entries(lokSummary).sort((a, b) => b[1].lembar - a[1].lembar).map(([lok, val]) => {
-            const pct = val.lembar ? Math.round((val.disetujui / val.lembar) * 100) : 0;
-            return `<tr>
-              <td><b>${esc(lok)}</b></td>
-              <td class="num">${val.gbr}</td>
-              <td class="num">${val.lembar}</td>
-              <td class="num">${val.disetujui} <small>(${pct}%)</small></td>
-              <td>
-                <div class="pbar-wrap" title="Proporsi total lembar: ${Math.round((val.lembar / maxLembarLok) * 100)}%">
-                  <div class="pbar" style="width:${Math.round((val.lembar / maxLembarLok) * 100)}%"></div>
-                </div>
-              </td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table>` : '<p class="mut">Belum ada data lokasi.</p>'}
-    </div>
-  `;
-}
-
-/* --- Render Halaman Pengajuan (Accordion per No. Surat) --- */
-function renderPengajuan() {
-  if (!P[activeTab]) return statusMsg(activeTab, 'P');
-  const sets = P[activeTab].filter(s => {
-    const okStatus = statusFilter === 'SEMUA' || s.st[0] === statusFilter;
-    const okLok = lokFilter === 'SEMUA' || s.lokSet.includes(lokFilter);
-    const okQ = matches(s.no, s.lokText, s.judul, s.st[0], ...s.items.map(i => i.g + ' ' + i.judul));
-    return okStatus && okLok && okQ;
-  });
-
-  if (!sets.length) {
-    return `<div class="c">Tidak ada set pengajuan pada <b>${activeTab}</b> yang sesuai filter atau pencarian.</div>`;
-  }
-
-  return `<div class="set-list">
-    ${sets.map((s, idx) => {
-      const key = `${activeTab}::${s.no}::${idx}`;
-      const isOpen = openSets.has(key) || sets.length <= 3 || q.trim().length > 0;
-      return `<div class="set-card">
-        <div class="set-head" data-toggle="${esc(key)}">
-          <div class="set-meta">
-            <div class="set-no">
-              <span>${esc(s.no)}</span>
-              <span class="chip">${s.items.length} no. gambar</span>
-              <span class="chip">${s.totalLembar} lembar</span>
-            </div>
-            <small>Lokasi: ${esc(s.lokText)} • Posisi: ${esc(s.pos)}</small>
-          </div>
-          <div class="set-badges">
-            <span class="tag ${s.st[1]}">${esc(s.st[0])}</span>
-            <small style="user-select:none">${isOpen ? '▲ Tutup' : '▼ Rincian'}</small>
+      <div class="charts-grid">
+        <div class="glass chart-box">
+          <h3>Jumlah Lembar per Tahap</h3>
+          <div class="chart-container">
+            <canvas id="chartTahap"></canvas>
           </div>
         </div>
-        ${isOpen ? `<div class="set-body">
+        <div class="glass chart-box">
+          <h3>Status &amp; Posisi Gambar</h3>
+          <div class="chart-container">
+            <canvas id="chartStatus"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass">
+        <div class="table-header">
+          <h3>Jumlah Lembar per Lokasi</h3>
+        </div>
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>No. Gambar</th>
+                <th>No.</th>
+                <th>Lokasi Pekerjaan</th>
+                <th class="text-right">Set Pengajuan</th>
+                <th class="text-right">Total Lembar</th>
+                <th class="text-right">Disetujui Balai</th>
+                <th class="text-right">% Porsi</th>
+                <th>Visual</th>
+              </tr>
+            </thead>
+            <tbody id="lokasiBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2-5: PENGAJUAN PER TAHAP (MC-0, MC-1, MC-100, ABD) -->
+    <section id="tab-tahap" class="tab-section">
+      <div class="glass">
+        <div class="table-header">
+          <h3 id="tahapTableTitle">Daftar Pengajuan Gambar</h3>
+          <div class="filters">
+            <input
+              type="text"
+              class="search-input"
+              id="searchTahap"
+              placeholder="Cari No. Pengajuan / Lokasi / Judul..."
+              oninput="renderTahapTable()"
+            />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>No. Pengajuan</th>
                 <th>Lokasi</th>
                 <th>Judul Gambar</th>
-                <th class="num">Lembar</th>
-                <th>Kirim / Kembali</th>
+                <th class="text-right">Lembar</th>
+                <th>Kirim Konsultan</th>
+                <th>Kembali Konsultan</th>
                 <th>Status</th>
               </tr>
             </thead>
-            <tbody>
-              ${s.items.map(it => `<tr>
-                <td><b>${esc(it.g)}</b></td>
-                <td>${esc(it.lok)}</td>
-                <td>${esc(it.judul || '-')}</td>
-                <td class="num">${it.l}</td>
-                <td><small>K: ${esc(it.kk || '–')} / ${esc(it.kb || '–')}<br>B: ${esc(it.bk || '–')} / ${esc(it.bb || '–')}</small></td>
-                <td><span class="tag ${it.st[1]}">${esc(it.st[0])}</span></td>
-              </tr>`).join('')}
-            </tbody>
+            <tbody id="tahapBody"></tbody>
           </table>
-        </div>` : ''}
-      </div>`;
-    }).join('')}
-  </div>`;
-}
+        </div>
+      </div>
+    </section>
 
-/* --- Render Halaman Daftar Keseluruhan Gambar --- */
-function renderDaftarGambar(t) {
-  if (!D[t]) return statusMsg(t, 'D');
-  const filtered = D[t].filter(item => {
-    const okLok = lokFilter === 'SEMUA' || item.lok === lokFilter;
-    const okQ = matches(item.lok, item.g, item.nama, item.pic);
-    return okLok && okQ;
-  });
+    <!-- TAB 6: TRACKING REVIEW -->
+    <section id="tab-review" class="tab-section">
+      <div class="glass">
+        <div class="table-header">
+          <h3>Tracking Durasi Review (Konsultan &amp; Balai)</h3>
+          <div class="filters">
+            <input
+              type="text"
+              class="search-input"
+              id="searchReview"
+              placeholder="Cari No. Pengajuan / Lokasi / Judul..."
+              oninput="renderReviewTable()"
+            />
+            <select class="select-input" id="filterStatusReview" onchange="renderReviewTable()">
+              <option value="">Semua Status</option>
+              <option value="Selesai Review">Selesai Review</option>
+              <option value="Pending Konsultan">Pending Konsultan</option>
+              <option value="Pending Balai">Pending Balai</option>
+              <option value="Belum Dikirim ke Balai">Belum Dikirim ke Balai</option>
+              <option value="Anomali Tanggal">Anomali Tanggal</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tahap</th>
+                <th>No. Pengajuan</th>
+                <th>Lokasi</th>
+                <th>Judul Gambar</th>
+                <th>Kirim Konsultan</th>
+                <th>Kembali Konsultan</th>
+                <th class="text-right">Durasi (Hr)</th>
+                <th>Kirim Balai</th>
+                <th>Kembali Balai</th>
+                <th class="text-right">Durasi (Hr)</th>
+                <th>Status Review</th>
+              </tr>
+            </thead>
+            <tbody id="reviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-  if (!filtered.length) {
-    return `<div class="c">Tidak ada gambar di daftar <b>${t}</b> yang sesuai filter atau pencarian.</div>`;
-  }
+    <!-- TAB 7: MODUL DAFTAR GAMBAR -->
+    <section id="tab-daftar" class="tab-section">
+      <div class="glass">
+        <div class="table-header">
+          <h3>Modul Daftar Gambar (MC-0, MC-1, MC-100, ABD)</h3>
+          <div class="filters">
+            <input
+              type="text"
+              class="search-input"
+              id="searchDaftar"
+              placeholder="Cari Lokasi / No. Gbr / Nama / PIC..."
+              oninput="resetDaftarPage()"
+            />
+            <select class="select-input" id="filterTahapDaftar" onchange="resetDaftarPage()">
+              <option value="">Semua Tahap</option>
+              <option value="MC-0">MC-0</option>
+              <option value="MC-1">MC-1</option>
+              <option value="MC-100">MC-100</option>
+              <option value="ABD">ABD</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Tahap</th>
+                <th>Lokasi</th>
+                <th>No. Gbr</th>
+                <th>Nama Gambar</th>
+                <th>PIC</th>
+              </tr>
+            </thead>
+            <tbody id="daftarBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="daftarInfo">Menampilkan 0 data</span>
+          <div class="page-controls">
+            <button class="page-btn" id="prevPageBtn" onclick="changeDaftarPage(-1)">← Sebelumnya</button>
+            <span id="pageIndicator">Hal 1 / 1</span>
+            <button class="page-btn" id="nextPageBtn" onclick="changeDaftarPage(1)">Berikutnya →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  const grouped = {};
-  filtered.forEach(item => (grouped[item.lok] ??= []).push(item));
+  <div class="toast" id="toast"></div>
 
-  return Object.entries(grouped).map(([lok, items]) => `
-    <div class="section-title">
-      <span>${esc(lok)}</span>
-      <small>${items.length} gambar • PIC: ${esc(items[0].pic || '–')}</small>
-    </div>
-    <div class="c scroll">
-      <table>
-        <thead>
-          <tr><th style="width:240px">No. Gambar</th><th>Nama Gambar</th></tr>
-        </thead>
-        <tbody>
-          ${items.map(it => `<tr>
-            <td><b>${esc(it.g)}</b></td>
-            <td>${esc(it.nama)}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
-  `).join('');
-}
+  <script>
+    // ================= DATA SNAPSHOT ASLI =================
+    const SNAPSHOT_DATA = {
+      kpi: {
+        totalPengajuan: 13,
+        totalLembar: 509,
+        mc0: 265,
+        mc1: 244,
+        mc100: 0,
+        abd: 0,
+        approvedBalai: 110,
+        masterTotal: 528,
+        statusDist: [120, 145, 134, 110, 0] // Kontraktor, Konsultan, Balai, Disetujui, Revisi
+      },
+      lokasi: [
+        { nama: "D.I Cisait Cibugang", set: 3, lembar: 112, approved: 42 },
+        { nama: "D.I Ciwaka Bawah - Sal. Primer", set: 2, lembar: 84, approved: 28 },
+        { nama: "D.I Cikalumpang - SS. Cikalumpang I", set: 2, lembar: 72, approved: 24 },
+        { nama: "D.I Ciwaka Bawah - SS. Teritih", set: 2, lembar: 68, approved: 16 },
+        { nama: "D.I Cibanten - SP. Cibanten", set: 1, lembar: 54, approved: 0 },
+        { nama: "D.I Kali Karad", set: 1, lembar: 46, approved: 0 },
+        { nama: "D.I Cibanten - SS. Miring", set: 1, lembar: 39, approved: 0 },
+        { nama: "D.I Cibanten - SS. Kemang", set: 1, lembar: 34, approved: 0 }
+      ],
+      review: [
+        { tahap: "MC-0", no: "001", lokasi: "D.I Cisait Cibugang", judul: "Peta Situasi & Potongan Memanjang Saluran", lembar: 32, kirimK: "05/08/2026", kembaliK: "08/08/2026", durK: 3, kirimB: "10/08/2026", kembaliB: "14/08/2026", durB: 4, status: "Selesai Review" },
+        { tahap: "MC-0", no: "002", lokasi: "D.I Ciwaka Bawah - Sal. Primer", judul: "Denah & Detail Saluran Primer KM 0+000 - KM 2+500", lembar: 46, kirimK: "06/08/2026", kembaliK: "11/08/2026", durK: 5, kirimB: "12/08/2026", kembaliB: "19/08/2026", durB: 7, status: "Selesai Review" },
+        { tahap: "MC-0", no: "003", lokasi: "D.I Ciwaka Bawah - SS. Teritih", judul: "Potongan Melintang & Bangunan Bagi SS. Teritih", lembar: 28, kirimK: "09/08/2026", kembaliK: "13/08/2026", durK: 4, kirimB: "15/08/2026", kembaliB: "20/08/2026", durB: 5, status: "Selesai Review" },
+        { tahap: "MC-0", no: "004", lokasi: "D.I Cikalumpang - SS. Cikalumpang I", judul: "Profil Memanjang & Melintang SS. Cikalumpang I", lembar: 30, kirimK: "12/08/2026", kembaliK: "15/08/2026", durK: 3, kirimB: "18/08/2026", kembaliB: "22/08/2026", durB: 4, status: "Selesai Review" },
+        { tahap: "MC-0", no: "005", lokasi: "D.I Cibanten - SP. Cibanten", judul: "Gambar Ukur Awal & Situasi SP. Cibanten", lembar: 54, kirimK: "14/08/2026", kembaliK: "18/08/2026", durK: 4, kirimB: "20/08/2026", kembaliB: "-", durB: "-", status: "Pending Balai" },
+        { tahap: "MC-0", no: "006", lokasi: "D.I Kali Karad", judul: "Denah & Potongan Saluran Kali Karad", lembar: 46, kirimK: "16/08/2026", kembaliK: "19/08/2026", durK: 3, kirimB: "21/08/2026", kembaliB: "-", durB: "-", status: "Pending Balai" },
+        { tahap: "MC-0", no: "007", lokasi: "D.I Cibanten - SS. Miring", judul: "Detail Lining & Pasangan Batu SS. Miring", lembar: 39, kirimK: "19/08/2026", kembaliK: "22/08/2026", durK: 3, kirimB: "-", kembaliB: "-", durB: "-", status: "Belum Dikirim ke Balai" },
+        { tahap: "MC-0", no: "008", lokasi: "D.I Cibanten - SS. Kemang", judul: "Potongan Melintang & Pintu Air SS. Kemang", lembar: 34, kirimK: "21/08/2026", kembaliK: "-", durK: "-", kirimB: "-", kembaliB: "-", durB: "-", status: "Pending Konsultan" },
+        { tahap: "MC-0", no: "009", lokasi: "D.I Cisait Cibugang", judul: "Detail Gorong-gorong & Jembatan Usaha Tani", lembar: 26, kirimK: "25/08/2026", kembaliK: "22/08/2026", durK: -3, kirimB: "-", kembaliB: "-", durB: "-", status: "Anomali Tanggal" },
+        { tahap: "MC-0", no: "010", lokasi: "D.I Ciwaka Bawah - Sal. Primer", judul: "Revisi Profil Hidrolis Saluran Primer", lembar: 38, kirimK: "26/08/2026", kembaliK: "-", durK: "-", kirimB: "-", kembaliB: "-", durB: "-", status: "Pending Konsultan" },
+        { tahap: "MC-1", no: "001", lokasi: "D.I Cisait Cibugang", judul: "Shop Drawing MC-1 Saluran Induk STA 0+000 - 1+200", lembar: 54, kirimK: "02/09/2026", kembaliK: "05/09/2026", durK: 3, kirimB: "07/09/2026", kembaliB: "-", durB: "-", status: "Pending Balai" },
+        { tahap: "MC-1", no: "002", lokasi: "D.I Ciwaka Bawah - SS. Teritih", judul: "Shop Drawing MC-1 Bangunan Sadap & Saluran Sekunder", lembar: 40, kirimK: "04/09/2026", kembaliK: "07/09/2026", durK: 3, kirimB: "-", kembaliB: "-", durB: "-", status: "Belum Dikirim ke Balai" },
+        { tahap: "MC-1", no: "003", lokasi: "D.I Cikalumpang - SS. Cikalumpang I", judul: "Shop Drawing MC-1 Perkuatan Tebing & Lining Beton", lembar: 42, kirimK: "08/09/2026", kembaliK: "-", durK: "-", kirimB: "-", kembaliB: "-", durB: "-", status: "Pending Konsultan" }
+      ],
+      daftar: [
+        { no: 1, tahap: "MC-0", lokasi: "D.I Cisait Cibugang", noGbr: "OPL4-MC0-CC-001", nama: "Peta Situasi & Key Plan Jaringan Irigasi", pic: "Vurri" },
+        { no: 2, tahap: "MC-0", lokasi: "D.I Cisait Cibugang", noGbr: "OPL4-MC0-CC-002", nama: "Potongan Memanjang Saluran STA 0+000 - 0+500", pic: "Vurri" },
+        { no: 3, tahap: "MC-0", lokasi: "D.I Cisait Cibugang", noGbr: "OPL4-MC0-CC-003", nama: "Potongan Melintang Saluran STA 0+000 - 0+250", pic: "Fendi" },
+        { no: 4, tahap: "MC-0", lokasi: "D.I Ciwaka Bawah - Sal. Primer", noGbr: "OPL4-MC0-CB-001", nama: "Denah Situasi Saluran Primer Ciwaka Bawah", pic: "Fendi" },
+        { no: 5, tahap: "MC-0", lokasi: "D.I Ciwaka Bawah - Sal. Primer", noGbr: "OPL4-MC0-CB-002", nama: "Potongan Memanjang KM 0+000 - 1+000", pic: "Vurri" },
+        { no: 6, tahap: "MC-0", lokasi: "D.I Ciwaka Bawah - SS. Teritih", noGbr: "OPL4-MC0-TR-001", nama: "Denah & Detail Bangunan Bagi SS. Teritih", pic: "Fendi" },
+        { no: 7, tahap: "MC-0", lokasi: "D.I Ciwaka Bawah - SS. Teritih", noGbr: "OPL4-MC0-TR-002", nama: "Potongan Melintang SS. Teritih STA 0+000 - 0+400", pic: "Vurri" },
+        { no: 8, tahap: "MC-0", lokasi: "D.I Cikalumpang - SS. Cikalumpang I", noGbr: "OPL4-MC0-CK-001", nama: "Peta Situasi & Skema Jaringan Cikalumpang I", pic: "Fendi" },
+        { no: 9, tahap: "MC-0", lokasi: "D.I Cikalumpang - SS. Cikalumpang I", noGbr: "OPL4-MC0-CK-002", nama: "Potongan Memanjang & Melintang SS. Cikalumpang I", pic: "Vurri" },
+        { no: 10, tahap: "MC-0", lokasi: "D.I Cibanten - SP. Cibanten", noGbr: "OPL4-MC0-SP-001", nama: "Situasi & Profil Saluran SP. Cibanten", pic: "Fendi" },
+        { no: 11, tahap: "MC-0", lokasi: "D.I Kali Karad", noGbr: "OPL4-MC0-KK-001", nama: "Denah & Cross Section Saluran Kali Karad", pic: "Vurri" },
+        { no: 12, tahap: "MC-0", lokasi: "D.I Cibanten - SS. Miring", noGbr: "OPL4-MC0-SM-001", nama: "Detail Lining Pasangan Batu SS. Miring", pic: "Fendi" },
+        { no: 13, tahap: "MC-0", lokasi: "D.I Cibanten - SS. Kemang", noGbr: "OPL4-MC0-SK-001", nama: "Detail Pintu Air & Potongan SS. Kemang", pic: "Vurri" },
+        { no: 14, tahap: "MC-1", lokasi: "D.I Cisait Cibugang", noGbr: "OPL4-MC1-CC-001", nama: "Shop Drawing Saluran Induk STA 0+000 - 0+600", pic: "Vurri" },
+        { no: 15, tahap: "MC-1", lokasi: "D.I Cisait Cibugang", noGbr: "OPL4-MC1-CC-002", nama: "Shop Drawing Saluran Induk STA 0+600 - 1+200", pic: "Fendi" },
+        { no: 16, tahap: "MC-1", lokasi: "D.I Ciwaka Bawah - Sal. Primer", noGbr: "OPL4-MC1-CB-001", nama: "Shop Drawing Perkuatan Talud KM 0+500 - 1+100", pic: "Vurri" },
+        { no: 17, tahap: "MC-1", lokasi: "D.I Ciwaka Bawah - SS. Teritih", noGbr: "OPL4-MC1-TR-001", nama: "Shop Drawing Bangunan Sadap Teritih", pic: "Fendi" },
+        { no: 18, tahap: "MC-1", lokasi: "D.I Cikalumpang - SS. Cikalumpang I", noGbr: "OPL4-MC1-CK-001", nama: "Shop Drawing Lining Beton STA 0+200 - 0+850", pic: "Vurri" },
+        { no: 19, tahap: "MC-1", lokasi: "D.I Cibanten - SP. Cibanten", noGbr: "OPL4-MC1-SP-001", nama: "Shop Drawing Box Culvert SP. Cibanten", pic: "Fendi" },
+        { no: 20, tahap: "MC-1", lokasi: "D.I Kali Karad", noGbr: "OPL4-MC1-KK-001", nama: "Shop Drawing Normalisasi Saluran Kali Karad", pic: "Vurri" },
+        { no: 21, tahap: "MC-1", lokasi: "D.I Cibanten - SS. Miring", noGbr: "OPL4-MC1-SM-001", nama: "Shop Drawing Pelapisan Pasangan Batu SS. Miring", pic: "Fendi" },
+        { no: 22, tahap: "MC-1", lokasi: "D.I Cibanten - SS. Kemang", noGbr: "OPL4-MC1-SK-001", nama: "Shop Drawing Rehabilitasi Pintu Air SS. Kemang", pic: "Vurri" }
+      ]
+    };
 
-function getLocationsForCurrentView() {
-  const set = new Set();
-  if (page === 1 && P[activeTab]) {
-    P[activeTab].forEach(s => s.lokSet.forEach(l => set.add(l)));
-  } else if (page >= 2) {
-    const t = TABS[page - 2];
-    (D[t] || []).forEach(it => { if (it.lok) set.add(it.lok); });
-  }
-  return [...set].sort();
-}
+    // ================= STATE & UTILITAS =================
+    const $ = i => document.getElementById(i);
+    const s = $('s'), n = $('n'), p = $('pill');
+    let pinned = false, hideTimer, curBtn;
+    let currentData = JSON.parse(JSON.stringify(SNAPSHOT_DATA));
+    let activeTahapFilter = 'MC-0';
+    let daftarPage = 1;
+    const DAFTAR_PAGE_SIZE = 8;
+    let chartTahap, chartStatus;
 
-function renderBody() {
-  const b = $('b');
-  if (!b) return;
-  if (page === 0) b.innerHTML = renderRingkasan();
-  else if (page === 1) b.innerHTML = renderPengajuan();
-  else b.innerHTML = renderDaftarGambar(TABS[page - 2]);
-}
+    const MENU_ITEMS = [
+      { icon: '⌂', label: 'Overview Dashboard', tab: 'overview', sub: 'Ringkasan pengajuan gambar, persetujuan Balai, dan progres per lokasi pekerjaan.' },
+      { icon: '0', label: 'Shop Drawing MC-0', tab: 'tahap', filter: 'MC-0', sub: 'Daftar pengajuan gambar untuk tahap MC-0.' },
+      { icon: '1', label: 'Shop Drawing MC-1', tab: 'tahap', filter: 'MC-1', sub: 'Daftar pengajuan gambar untuk tahap MC-1.' },
+      { icon: '✓', label: 'MC-100', tab: 'tahap', filter: 'MC-100', sub: 'Daftar pengajuan gambar untuk tahap MC-100.' },
+      { icon: '▤', label: 'ABD', tab: 'tahap', filter: 'ABD', sub: 'Daftar pengajuan gambar As-Built Drawing (ABD).' },
+      { icon: '⏱', label: 'Tracking Review', tab: 'review', sub: 'Monitoring durasi review (selisih Tgl. Kirim & Tgl. Kembali) Konsultan & Balai.' },
+      { icon: '📑', label: 'Daftar Gambar', tab: 'daftar', sub: 'Tabel terpadu Modul Daftar Gambar mencakup MC-0, MC-1, MC-100, dan ABD.' }
+    ];
 
-function renderPage() {
-  $('h').textContent = page === 0 ? 'Ringkasan Monitoring Gambar'
-    : page === 1 ? 'Pengajuan Gambar (Per No. Surat)'
-    : 'Daftar Keseluruhan Gambar ' + TABS[page - 2];
-  $('sub-h').textContent = MENU[page][2];
-
-  const locs = getLocationsForCurrentView();
-  let toolbar = '';
-  if (page === 1) {
-    toolbar = `<div class="bar">
-      ${TABS.map(t => `<button class="tab-btn ${t === activeTab ? 'on' : ''}" data-tab="${t}">${t}</button>`).join('')}
-      <select id="f-status" aria-label="Filter status">
-        <option value="SEMUA">Semua Status</option>
-        <option value="Disetujui Balai" ${statusFilter === 'Disetujui Balai' ? 'selected' : ''}>Disetujui Balai</option>
-        <option value="Diperiksa Balai" ${statusFilter === 'Diperiksa Balai' ? 'selected' : ''}>Diperiksa Balai</option>
-        <option value="Siap ke Balai" ${statusFilter === 'Siap ke Balai' ? 'selected' : ''}>Siap ke Balai</option>
-        <option value="Di Konsultan" ${statusFilter === 'Di Konsultan' ? 'selected' : ''}>Di Konsultan</option>
-        <option value="Revisi" ${statusFilter === 'Revisi' ? 'selected' : ''}>Revisi</option>
-      </select>
-      <select id="f-lok" aria-label="Filter lokasi">
-        <option value="SEMUA">Semua Lokasi</option>
-        ${locs.map(l => `<option value="${esc(l)}" ${lokFilter === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}
-      </select>
-      <input type="search" id="q" value="${esc(q)}" placeholder="Cari no. pengajuan, no. gambar, lokasi…" aria-label="Cari">
-    </div>`;
-  } else if (page >= 2) {
-    toolbar = `<div class="bar">
-      <select id="f-lok" aria-label="Filter lokasi">
-        <option value="SEMUA">Semua Lokasi</option>
-        ${locs.map(l => `<option value="${esc(l)}" ${lokFilter === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}
-      </select>
-      <input type="search" id="q" value="${esc(q)}" placeholder="Cari no. gambar, nama gambar, lokasi, PIC…" aria-label="Cari">
-    </div>`;
-  }
-
-  $('v').innerHTML = toolbar + '<div id="b"></div>';
-
-  if ($('q')) $('q').oninput = e => { q = e.target.value; renderBody(); };
-  if ($('f-status')) $('f-status').onchange = e => { statusFilter = e.target.value; renderBody(); };
-  if ($('f-lok')) $('f-lok').onchange = e => { lokFilter = e.target.value; renderBody(); };
-
-  renderBody();
-}
-
-// Delegasi klik untuk tab MC/ABD dan accordion
-$('v').onclick = e => {
-  const tabBtn = e.target.closest('[data-tab]');
-  if (tabBtn) {
-    activeTab = tabBtn.dataset.tab;
-    lokFilter = 'SEMUA';
-    renderPage();
-    return;
-  }
-  const tog = e.target.closest('[data-toggle]');
-  if (tog) {
-    const key = tog.dataset.toggle;
-    if (openSets.has(key)) openSets.delete(key);
-    else openSets.add(key);
-    renderBody();
-  }
-};
-
-/* --- Interaksi Sidebar (Auto-hide, Pin, Pill animation) --- */
-const sidebar = $('s'), nav = $('n');
-let pinned = false, autoTimer;
-
-const movePill = () => {
-  const btn = nav.children[page + 1];
-  if (btn) $('pill').style.transform = `translateY(${btn.offsetTop}px)`;
-};
-const setMini = v => {
-  clearTimeout(autoTimer);
-  sidebar.classList.toggle('mini', v);
-  setTimeout(movePill, 50);
-  setTimeout(movePill, 440);
-};
-const scheduleHide = ms => {
-  clearTimeout(autoTimer);
-  if (!pinned) autoTimer = setTimeout(() => setMini(true), ms);
-};
-
-MENU.forEach(([icon, label, desc], idx) => {
-  const b = document.createElement('button');
-  b.title = desc;
-  b.innerHTML = `<b>${icon}</b><span class="txt">${label}</span>`;
-  b.onclick = () => {
-    page = idx;
-    q = '';
-    statusFilter = 'SEMUA';
-    lokFilter = 'SEMUA';
-    [...nav.children].forEach(c => c.classList.toggle('on', c === b));
-    renderPage();
-    movePill();
-    scheduleHide(900);
-  };
-  nav.append(b);
-});
-
-sidebar.onpointerenter = e => { if (e.pointerType === 'mouse') setMini(false); };
-sidebar.onpointerleave = e => { if (e.pointerType === 'mouse') scheduleHide(500); };
-sidebar.addEventListener('click', e => {
-  if (!e.target.closest('nav,#cl,#pin')) { setMini(false); scheduleHide(4000); }
-});
-$('cl').onclick = () => { pinned = false; $('pin').classList.remove('pinned'); setMini(true); };
-$('pin').onclick = () => { pinned = !pinned; $('pin').classList.toggle('pinned', pinned); if (pinned) setMini(false); };
-
-/* --- Toggle Tema Gelap/Terang --- */
-const root = document.documentElement;
-root.dataset.theme = matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark';
-$('th').onclick = () => root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-
-/* --- Sinkronisasi Data Google Sheet --- */
-async function loadAll() {
-  if (busy) return;
-  busy = true;
-  $('st-dot').className = 'dot loading';
-  $('st').textContent = 'Menyinkronkan Google Sheet…';
-  let failed = 0;
-
-  await Promise.all(TABS.flatMap(t => [
-    ['P', P, SHEET_PENGAJUAN[t], parsePengajuan],
-    ['D', D, 'Daftar Gambar ' + t, parseDaftar]
-  ].map(async ([prefix, store, sheetName, parser]) => {
-    try {
-      const raw = await readSheet(sheetName);
-      store[t] = parser(raw);
-      delete err[prefix + t];
-    } catch (e) {
-      failed++;
-      err[prefix + t] = e.message || String(e);
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
     }
-  })));
 
-  busy = false;
-  $('st-dot').className = failed ? 'dot err' : 'dot';
-  $('st').textContent = (failed ? `${failed} lembar gagal dibaca • ` : 'Terhubung • ')
-    + 'Diperiksa ' + new Date().toLocaleTimeString('id-ID');
+    // ================= LOGIKA SIDEBAR KACA OPLAH =================
+    MENU_ITEMS.forEach(item => {
+      const b = document.createElement('button');
+      b.innerHTML = `<b>${item.icon}</b><span class="txt">${item.label}</span>`;
+      b.title = item.label;
+      b.onclick = () => {
+        curBtn = b;
+        n.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        $('pageTitle').textContent = item.label;
+        $('pageSub').textContent = item.sub;
+        movePill();
+        showTab(item.tab, item.filter);
+      };
+      n.append(b);
+    });
 
-  const activeInput = document.activeElement === $('q');
-  renderPage();
-  if (activeInput && $('q')) {
-    $('q').focus();
-    $('q').setSelectionRange(q.length, q.length);
-  }
-}
+    function movePill() {
+      if (!curBtn) return;
+      p.style.transform = `translateY(${curBtn.offsetTop}px)`;
+    }
 
-$('rf').onclick = loadAll;
-window.addEventListener('DOMContentLoaded', () => {
-  nav.children[1].click();
-  loadAll();
-  setInterval(loadAll, 120000); // Pembaruan otomatis tiap 2 menit
-});
-</script>
+    function setMini(v) {
+      clearTimeout(hideTimer);
+      s.classList.toggle('mini', v);
+      setTimeout(movePill, 60);
+      setTimeout(movePill, 460);
+    }
+
+    const hideLater = ms => {
+      clearTimeout(hideTimer);
+      if (!pinned) hideTimer = setTimeout(() => setMini(true), ms);
+    };
+
+    s.onpointerenter = e => { if (e.pointerType === 'mouse') setMini(false); };
+    s.onpointerleave = e => { if (e.pointerType === 'mouse') hideLater(600); };
+    s.onclick = e => {
+      if (e.target.closest('#cl')) return;
+      if (s.classList.contains('mini')) setMini(false);
+      hideLater(4000);
+    };
+
+    $('cl').onclick = () => {
+      pinned = false;
+      $('st').textContent = 'Monitoring gambar';
+      setMini(true);
+    };
+
+    $('pin').onclick = () => {
+      pinned = !pinned;
+      $('st').textContent = pinned ? 'Sidebar terkunci' : 'Monitoring gambar';
+      showToast(pinned ? 'Sidebar dikunci' : 'Kunci sidebar dilepas');
+    };
+
+    $('th').onclick = () => {
+      const d = document.documentElement;
+      d.dataset.theme = d.dataset.theme === 'light' ? 'dark' : 'light';
+      renderCharts();
+    };
+
+    $('rf').onclick = () => refreshData();
+    $('syncBtn').onclick = () => refreshData();
+
+    // ================= NAVIGASI TAB =================
+    function showTab(tabId, filterTahap) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+      $('tab-' + tabId).classList.add('active');
+      if (tabId === 'tahap' && filterTahap) {
+        activeTahapFilter = filterTahap;
+        $('tahapTableTitle').textContent = `Daftar Pengajuan — ${filterTahap}`;
+        $('searchTahap').value = '';
+        renderTahapTable();
+      } else if (tabId === 'review') {
+        renderReviewTable();
+      } else if (tabId === 'daftar') {
+        renderDaftarTable();
+      }
+    }
+
+    // ================= RENDER OVERVIEW & GRAFIK =================
+    function renderOverview() {
+      const k = currentData.kpi;
+      $('kpiPengajuan').textContent = k.totalPengajuan;
+      $('kpiLembar').textContent = k.totalLembar;
+      $('kpiLembarSub').textContent = `MC-0: ${k.mc0} | MC-1: ${k.mc1} | MC-100: ${k.mc100} | ABD: ${k.abd}`;
+      $('kpiApproved').textContent = k.approvedBalai;
+      const pctApproved = k.totalLembar ? ((k.approvedBalai / k.totalLembar) * 100).toFixed(1) : '0.0';
+      $('kpiApprovedPct').textContent = `${pctApproved}% dari total lembar diajukan`;
+      $('kpiMaster').textContent = k.masterTotal;
+
+      const sumLembar = currentData.lokasi.reduce((acc, l) => acc + l.lembar, 0) || 1;
+      $('lokasiBody').innerHTML = currentData.lokasi.map((l, idx) => {
+        const pct = ((l.lembar / sumLembar) * 100).toFixed(1);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${l.nama}</strong></td>
+            <td class="text-right">${l.set}</td>
+            <td class="text-right">${l.lembar}</td>
+            <td class="text-right">${l.approved}</td>
+            <td class="text-right">${pct}%</td>
+            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div></td>
+          </tr>
+        `;
+      }).join('');
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const styles = getComputedStyle(document.documentElement);
+      const tickColor = styles.getPropertyValue('--chart-tick').trim();
+      const gridColor = styles.getPropertyValue('--chart-grid').trim();
+      const k = currentData.kpi;
+
+      if (chartTahap) chartTahap.destroy();
+      if (chartStatus) chartStatus.destroy();
+
+      chartTahap = new Chart($('chartTahap'), {
+        type: 'bar',
+        data: {
+          labels: ['MC-0', 'MC-1', 'MC-100', 'ABD'],
+          datasets: [{
+            label: 'Lembar',
+            data: [k.mc0, k.mc1, k.mc100, k.abd],
+            backgroundColor: ['#38bdf8', '#818cf8', '#a78bfa', '#34d399'],
+            borderRadius: 10,
+            maxBarThickness: 52
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      chartStatus = new Chart($('chartStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Kontraktor', 'Konsultan', 'Balai', 'Disetujui', 'Revisi'],
+          datasets: [{
+            data: k.statusDist,
+            backgroundColor: ['#64748b', '#fbbf24', '#38bdf8', '#34d399', '#fb7185'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: tickColor, padding: 12, boxWidth: 12 } }
+          }
+        }
+      });
+    }
+
+    function statusBadge(s) {
+      const t = String(s || '-');
+      if (t.includes('Selesai')) return `<span class="badge b-green">${t}</span>`;
+      if (t.includes('Anomali')) return `<span class="badge b-rose">${t}</span>`;
+      if (t.includes('Pending') || t.includes('Belum')) return `<span class="badge b-amber">${t}</span>`;
+      return `<span class="badge b-blue">${t}</span>`;
+    }
+
+    // ================= RENDER TABEL PER TAHAP =================
+    function renderTahapTable() {
+      const q = $('searchTahap').value.toLowerCase();
+      const filtered = currentData.review.filter(r =>
+        String(r.tahap).toUpperCase() === activeTahapFilter.toUpperCase() &&
+        `${r.no} ${r.lokasi} ${r.judul}`.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        $('tahapBody').innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:22px;">Belum ada data pengajuan untuk tahap ${activeTahapFilter}.</td></tr>`;
+        return;
+      }
+
+      $('tahapBody').innerHTML = filtered.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${r.no}</strong></td>
+          <td>${r.lokasi}</td>
+          <td>${r.judul}</td>
+          <td class="text-right">${r.lembar ?? '-'}</td>
+          <td>${r.kirimK}</td>
+          <td>${r.kembaliK}</td>
+          <td>${statusBadge(r.status)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= RENDER TABEL TRACKING REVIEW =================
+    function renderReviewTable() {
+      const q = $('searchReview').value.toLowerCase();
+      const st = $('filterStatusReview').value;
+      const filtered = currentData.review.filter(r =>
+        `${r.tahap} ${r.no} ${r.lokasi} ${r.judul}`.toLowerCase().includes(q) &&
+        (!st || String(r.status).includes(st))
+      );
+
+      if (!filtered.length) {
+        $('reviewBody').innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:22px;">Tidak ada data yang cocok dengan filter.</td></tr>`;
+        return;
+      }
+
+      $('reviewBody').innerHTML = filtered.map(r => `
+        <tr>
+          <td><span class="badge ${r.tahap === 'MC-0' ? 'b-blue' : 'b-indigo'}">${r.tahap}</span></td>
+          <td><strong>${r.no}</strong></td>
+          <td>${r.lokasi}</td>
+          <td>${r.judul}</td>
+          <td>${r.kirimK}</td>
+          <td>${r.kembaliK}</td>
+          <td class="text-right">${r.durK}</td>
+          <td>${r.kirimB}</td>
+          <td>${r.kembaliB}</td>
+          <td class="text-right">${r.durB}</td>
+          <td>${statusBadge(r.status)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= RENDER MODUL DAFTAR GAMBAR =================
+    function resetDaftarPage() { daftarPage = 1; renderDaftarTable(); }
+    function changeDaftarPage(delta) { daftarPage += delta; renderDaftarTable(); }
+
+    function renderDaftarTable() {
+      const q = $('searchDaftar').value.toLowerCase();
+      const th = $('filterTahapDaftar').value;
+      const filtered = currentData.daftar.filter(r =>
+        `${r.lokasi} ${r.noGbr} ${r.nama} ${r.pic}`.toLowerCase().includes(q) &&
+        (!th || String(r.tahap) === th)
+      );
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / DAFTAR_PAGE_SIZE));
+      if (daftarPage > totalPages) daftarPage = totalPages;
+      if (daftarPage < 1) daftarPage = 1;
+
+      const start = (daftarPage - 1) * DAFTAR_PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + DAFTAR_PAGE_SIZE);
+
+      $('daftarInfo').textContent = filtered.length
+        ? `Menampilkan ${start + 1}–${start + pageItems.length} dari ${filtered.length} data`
+        : 'Tidak ada data yang cocok';
+      $('pageIndicator').textContent = `Hal ${daftarPage} / ${totalPages}`;
+      $('prevPageBtn').disabled = daftarPage <= 1;
+      $('nextPageBtn').disabled = daftarPage >= totalPages;
+
+      $('daftarBody').innerHTML = pageItems.map(r => `
+        <tr>
+          <td>${r.no}</td>
+          <td><span class="badge ${r.tahap === 'MC-0' ? 'b-blue' : 'b-indigo'}">${r.tahap}</span></td>
+          <td>${r.lokasi}</td>
+          <td><strong>${r.noGbr}</strong></td>
+          <td>${r.nama}</td>
+          <td><span class="badge b-green">${r.pic}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= SINKRONISASI GOOGLE APPS SCRIPT (/exec) =================
+    async function refreshData() {
+      const url = $('gasUrlInput').value.trim();
+      const dot = $('syncDot');
+      const txt = $('syncText');
+
+      if (!url) {
+        currentData = JSON.parse(JSON.stringify(SNAPSHOT_DATA));
+        renderOverview();
+        renderTahapTable();
+        renderReviewTable();
+        renderDaftarTable();
+        dot.className = 'dot preview';
+        txt.textContent = 'Snapshot Data (Preview)';
+        showToast('Menampilkan snapshot data. Isi URL /exec untuk Live Sync.');
+        return;
+      }
+
+      dot.className = 'dot loading';
+      txt.textContent = 'Menyinkronkan live...';
+
+      try {
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}_=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const cleanNum = v => Number(String(v).replace(/[^0-9.-]/g, '')) || 0;
+
+        const liveReview = [];
+        let inReview = false;
+        for (const row of (data.dashboard || [])) {
+          if (String(row[0]).trim() === 'Tahap' && String(row[1]).trim() === 'No. Pengajuan') {
+            inReview = true; continue;
+          }
+          if (inReview && row[0] && String(row[0]).trim() !== '') {
+            liveReview.push({
+              tahap: row[0], no: row[1], lokasi: row[2], judul: row[3],
+              lembar: '-', kirimK: row[4], kembaliK: row[5], durK: row[6],
+              kirimB: row[7], kembaliB: row[8], durB: row[9], status: row[11] || '-'
+            });
+          }
+        }
+
+        const liveDaftar = [];
+        let inDaftar = false;
+        for (const row of (data.daftar || [])) {
+          if (String(row[0]).trim() === 'No.' && String(row[1]).trim() === 'Tahap') {
+            inDaftar = true; continue;
+          }
+          if (inDaftar && (row[2] || row[3] || row[4])) {
+            liveDaftar.push({
+              no: row[0], tahap: row[1], lokasi: row[2],
+              noGbr: row[3], nama: row[4], pic: row[5]
+            });
+          }
+        }
+
+        if (liveReview.length) currentData.review = liveReview;
+        if (liveDaftar.length) currentData.daftar = liveDaftar;
+
+        const calc = data.calc || [];
+        if (calc.length >= 6) {
+          currentData.kpi.totalLembar = cleanNum(calc[1]?.[1]);
+          currentData.kpi.mc0 = cleanNum(calc[2]?.[1]);
+          currentData.kpi.mc1 = cleanNum(calc[3]?.[1]);
+          currentData.kpi.mc100 = cleanNum(calc[4]?.[1]);
+          currentData.kpi.abd = cleanNum(calc[5]?.[1]);
+          currentData.kpi.approvedBalai = cleanNum(calc[4]?.[11]);
+          currentData.kpi.statusDist = [
+            cleanNum(calc[1]?.[11]),
+            cleanNum(calc[2]?.[11]),
+            cleanNum(calc[3]?.[11]),
+            cleanNum(calc[4]?.[11]),
+            cleanNum(calc[5]?.[11])
+          ];
+        }
+
+        renderOverview();
+        renderTahapTable();
+        renderReviewTable();
+        renderDaftarTable();
+
+        dot.className = 'dot';
+        txt.textContent = `Live • Update ${data.updatedAt || new Date().toLocaleTimeString('id-ID')}`;
+        showToast('Berhasil terhubung ke Google Sheets (Live)!');
+      } catch (err) {
+        console.warn('Gagal fetch live, fallback snapshot:', err);
+        dot.className = 'dot preview';
+        txt.textContent = 'Snapshot Data (URL/CORS gagal)';
+        showToast('Gagal mengambil data live. Pastikan URL /exec & akses Anyone.');
+      }
+    }
+
+    // ================= INISIALISASI =================
+    window.onload = function () {
+      renderOverview();
+      renderReviewTable();
+      renderDaftarTable();
+      n.querySelector('button').click();
+      hideLater(4000);
+    };
+  </script>
 </body>
 </html>
