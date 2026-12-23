@@ -384,7 +384,7 @@
       padding: 8px 15px;
       border-radius: 10px;
       border: 1px solid var(--card-border);
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      background: var(--btn-grad, linear-gradient(135deg, #3b82f6, #2563eb));
       color: #fff;
       font-size: 0.82rem;
       font-weight: 600;
@@ -395,6 +395,128 @@
     .action-btn:hover {
       opacity: 0.92;
       transform: translateY(-1px);
+    }
+
+    /* Panel Pengaturan Tema di dalam Sidebar */
+    .theme-panel {
+      display: none;
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .theme-panel.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .mini .theme-panel {
+      display: none !important;
+    }
+
+    .theme-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .theme-mode-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .theme-mode-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .palette-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      justify-self: center;
+    }
+
+    .palette-btn:hover {
+      transform: scale(1.18);
+    }
+
+    .palette-btn.active {
+      border-color: #fff;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+    }
+
+    .theme-active-name {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .action-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* Pemilih Palet Warna */
+    .palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .palette-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .palette-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .palette-btn:hover {
+      transform: scale(1.18);
+    }
+
+    .palette-btn.active {
+      border-color: #fff;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
     }
 
     /* KPI Grid */
@@ -897,9 +1019,19 @@
         </div>
       </div>
       <nav id="n"><span id="pill"></span></nav>
+
+      <!-- Panel Pengaturan Tema di dalam Sidebar -->
+      <div class="theme-panel" id="themePanel">
+        <div class="theme-panel-head">
+          <span>🎨 Tema Warna</span>
+          <button type="button" class="theme-mode-btn" id="modeToggleBtn">Dark</button>
+        </div>
+        <div class="theme-swatches" id="paletteSwatches"></div>
+        <div class="theme-active-name" id="activePaletteName">04. Royal Sapphire</div>
+      </div>
     </div>
     <div class="rail">
-      <button id="th" aria-label="Ganti tema" title="Ganti Tema Dark / Light">◐</button>
+      <button id="th" aria-label="Pengaturan tema" title="Buka Pengaturan Tema & Palet Warna">◐</button>
       <button id="rf" aria-label="Muat ulang" title="Muat Ulang / Sinkron Data">↻</button>
       <button id="cl" aria-label="Ciutkan" title="Ciutkan Sidebar">‹</button>
     </div>
@@ -1216,6 +1348,85 @@
       ]
     };
 
+    // ================= 10 PALET WARNA DARI VIDEO =================
+    const PALETTES = [
+      { id: 'emerald',  name: '01. Midnight Emerald', colors: ['#071D16', '#0E3B2E', '#174D38', '#2E7D5B', '#5EBE97', '#D6F7E8'] },
+      { id: 'coral',    name: '02. Sunset Coral',     colors: ['#351016', '#A52E36', '#E25454', '#FF8C6A', '#FFB29D', '#FFE5DE'] },
+      { id: 'arctic',   name: '03. Arctic Ice',       colors: ['#0B2A3D', '#104E6F', '#1E7EA0', '#4DB6D6', '#A9E4F7', '#E6F8FF'] },
+      { id: 'sapphire', name: '04. Royal Sapphire',   colors: ['#091747', '#0D2C8E', '#1746A2', '#3B82F6', '#7DB2FF', '#E6F0FF'] },
+      { id: 'gold',     name: '05. Champagne Gold',   colors: ['#2E1A05', '#5C3311', '#A66B2E', '#D1A450', '#F2D7A4', '#FFF5E1'] },
+      { id: 'rose',     name: '06. Dusty Rose',       colors: ['#381A27', '#6E2D40', '#9B546D', '#C27C92', '#E7A9BA', '#F7E4E9'] },
+      { id: 'lime',     name: '07. Cyber Lime',       colors: ['#0B1405', '#1F3D0D', '#4A7C0E', '#8FD728', '#C7F45B', '#EAFED6'] },
+      { id: 'teal',     name: '08. Teal Ocean',       colors: ['#062C30', '#0B6B6E', '#0FA3A8', '#2ED4C7', '#82ECE4', '#D9FAF6'] },
+      { id: 'amethyst', name: '09. Amethyst',         colors: ['#24103D', '#4B1E7A', '#7038A5', '#A56DE2', '#D6B6F5', '#F3E8FF'] },
+      { id: 'copper',   name: '10. Burnt Copper',     colors: ['#3B1F0E', '#6A2E14', '#A14E22', '#D2693C', '#E8A067', '#FCE9D8'] }
+    ];
+
+    function applyPalette(paletteId, save = true) {
+      const p = PALETTES.find(x => x.id === paletteId) || PALETTES[3];
+      const [c0, c1, c2, c3, c4, c5] = p.colors;
+      const root = document.documentElement;
+      const isLight = root.dataset.theme === 'light';
+
+      if (isLight) {
+        root.style.setProperty('--bg', `radial-gradient(at 30% 0, ${c5}, ${c4} 75%)`);
+        root.style.setProperty('--glass', `linear-gradient(180deg, ${c2}, ${c1} 52%, ${c0})`);
+        root.style.setProperty('--card-bg', `rgba(255, 255, 255, 0.72)`);
+        root.style.setProperty('--card-bg-hover', `rgba(255, 255, 255, 0.88)`);
+        root.style.setProperty('--accent-blue', c2);
+        root.style.setProperty('--accent-emerald', c3);
+        root.style.setProperty('--btn-grad', `linear-gradient(135deg, ${c3}, ${c1})`);
+        root.style.setProperty('--ink', c0);
+        root.style.setProperty('--fg', c0);
+      } else {
+        root.style.setProperty('--bg', `radial-gradient(at 30% 0, ${c2}, ${c0} 68%)`);
+        root.style.setProperty('--glass', `linear-gradient(180deg, ${c3}f0, ${c1}e0 42%, ${c0}f2)`);
+        root.style.setProperty('--card-bg', `${c1}44`);
+        root.style.setProperty('--card-bg-hover', `${c2}55`);
+        root.style.setProperty('--accent-blue', c4);
+        root.style.setProperty('--accent-emerald', c3);
+        root.style.setProperty('--btn-grad', `linear-gradient(135deg, ${c3}, ${c2})`);
+        root.style.setProperty('--ink', c0);
+        root.style.setProperty('--fg', '#ffffff');
+      }
+
+      const nameEl = $('activePaletteName');
+      if (nameEl) nameEl.textContent = p.name;
+
+      const modeBtn = $('modeToggleBtn');
+      if (modeBtn) modeBtn.textContent = isLight ? '☀ Light' : '☾ Dark';
+
+      document.querySelectorAll('.palette-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.id === p.id);
+      });
+
+      if (save) {
+        try { localStorage.setItem('oplah_palette', p.id); } catch (e) {}
+      }
+
+      // Perbarui warna grafik sesuai palet
+      if (typeof renderCharts === 'function' && currentData) renderCharts();
+    }
+
+    function initPaletteSwitcher() {
+      const wrap = $('paletteSwatches');
+      if (!wrap) return;
+      wrap.innerHTML = PALETTES.map(p => `
+        <button
+          class="palette-btn"
+          data-id="${p.id}"
+          title="${p.name}"
+          aria-label="${p.name}"
+          style="background: linear-gradient(135deg, ${p.colors[2]}, ${p.colors[4]});"
+          onclick="applyPalette('${p.id}')"
+        ></button>
+      `).join('');
+
+      let saved = 'sapphire';
+      try { saved = localStorage.getItem('oplah_palette') || 'sapphire'; } catch (e) {}
+      applyPalette(saved, false);
+    }
+
     // ================= STATE & UTILITAS =================
     const $ = i => document.getElementById(i);
     const s = $('s'), n = $('n'), p = $('pill');
@@ -1328,9 +1539,18 @@
     };
 
     $('th').onclick = () => {
+      if (s.classList.contains('mini')) setMini(false);
+      const panel = $('themePanel');
+      if (panel) panel.classList.toggle('open');
+      clearTimeout(hideTimer);
+    };
+
+    $('modeToggleBtn').onclick = () => {
       const d = document.documentElement;
       d.dataset.theme = d.dataset.theme === 'light' ? 'dark' : 'light';
-      renderCharts();
+      let saved = 'sapphire';
+      try { saved = localStorage.getItem('oplah_palette') || 'sapphire'; } catch (e) {}
+      applyPalette(saved, false);
     };
 
     $('rf').onclick = () => refreshData();
@@ -1658,6 +1878,7 @@
 
     // ================= INISIALISASI =================
     window.onload = function () {
+      initPaletteSwitcher();
       renderOverview();
       renderReviewTable();
       renderDaftarTable();
