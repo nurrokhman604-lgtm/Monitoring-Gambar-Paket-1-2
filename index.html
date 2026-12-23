@@ -452,6 +452,35 @@
       width: 100%;
     }
 
+    /* Ringkasan Metrik Kecil untuk Tracking Durasi Review */
+    .review-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-metric {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .mini-metric-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mini-metric-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
     /* Table */
     .table-header {
       display: flex;
@@ -718,6 +747,75 @@
           </table>
         </div>
       </div>
+
+      <!-- Bagian Tracking Durasi Review (Digabung ke dalam Overview Dashboard) -->
+      <div class="glass" style="margin-top: 18px;">
+        <div class="table-header">
+          <h3>Tracking Durasi Review (Konsultan &amp; Balai)</h3>
+          <div class="filters">
+            <input
+              type="text"
+              class="search-input"
+              id="searchReview"
+              placeholder="Cari No. Pengajuan / Lokasi / Judul..."
+              oninput="renderReviewTable()"
+            />
+            <select class="select-input" id="filterStatusReview" onchange="renderReviewTable()">
+              <option value="">Semua Status</option>
+              <option value="Selesai Review">Selesai Review</option>
+              <option value="Pending Konsultan">Pending Konsultan</option>
+              <option value="Pending Balai">Pending Balai</option>
+              <option value="Belum Dikirim ke Balai">Belum Dikirim ke Balai</option>
+              <option value="Anomali Tanggal">Anomali Tanggal</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ringkasan Metrik Kecil Tracking Durasi Review -->
+        <div class="review-metrics-grid">
+          <div class="mini-metric">
+            <div class="mini-metric-label">Rata-rata Durasi</div>
+            <div class="mini-metric-val" id="metricAvg" style="color: var(--accent-blue);">-</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Tercepat</div>
+            <div class="mini-metric-val" id="metricMin" style="color: var(--accent-emerald);">-</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Terlama</div>
+            <div class="mini-metric-val" id="metricMax" style="color: var(--accent-indigo);">-</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Pending Review</div>
+            <div class="mini-metric-val" id="metricPending" style="color: var(--accent-amber);">-</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Anomali Tanggal</div>
+            <div class="mini-metric-val" id="metricAnomali" style="color: var(--accent-rose);">-</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tahap</th>
+                <th>No. Pengajuan</th>
+                <th>Lokasi</th>
+                <th>Judul Gambar</th>
+                <th>Kirim Konsultan</th>
+                <th>Kembali Konsultan</th>
+                <th class="text-right">Durasi (Hr)</th>
+                <th>Kirim Balai</th>
+                <th>Kembali Balai</th>
+                <th class="text-right">Durasi (Hr)</th>
+                <th>Status Review</th>
+              </tr>
+            </thead>
+            <tbody id="reviewBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2-5: PENGAJUAN PER TAHAP (MC-0, MC-1, MC-100, ABD) -->
@@ -755,53 +853,7 @@
       </div>
     </section>
 
-    <!-- TAB 6: TRACKING REVIEW -->
-    <section id="tab-review" class="tab-section">
-      <div class="glass">
-        <div class="table-header">
-          <h3>Tracking Durasi Review (Konsultan &amp; Balai)</h3>
-          <div class="filters">
-            <input
-              type="text"
-              class="search-input"
-              id="searchReview"
-              placeholder="Cari No. Pengajuan / Lokasi / Judul..."
-              oninput="renderReviewTable()"
-            />
-            <select class="select-input" id="filterStatusReview" onchange="renderReviewTable()">
-              <option value="">Semua Status</option>
-              <option value="Selesai Review">Selesai Review</option>
-              <option value="Pending Konsultan">Pending Konsultan</option>
-              <option value="Pending Balai">Pending Balai</option>
-              <option value="Belum Dikirim ke Balai">Belum Dikirim ke Balai</option>
-              <option value="Anomali Tanggal">Anomali Tanggal</option>
-            </select>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tahap</th>
-                <th>No. Pengajuan</th>
-                <th>Lokasi</th>
-                <th>Judul Gambar</th>
-                <th>Kirim Konsultan</th>
-                <th>Kembali Konsultan</th>
-                <th class="text-right">Durasi (Hr)</th>
-                <th>Kirim Balai</th>
-                <th>Kembali Balai</th>
-                <th class="text-right">Durasi (Hr)</th>
-                <th>Status Review</th>
-              </tr>
-            </thead>
-            <tbody id="reviewBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 7: MODUL DAFTAR GAMBAR -->
+    <!-- TAB 6: MODUL DAFTAR GAMBAR -->
     <section id="tab-daftar" class="tab-section">
       <div class="glass">
         <div class="table-header">
@@ -928,13 +980,13 @@
     let chartTahap, chartStatus;
 
     const MENU_ITEMS = [
-      { icon: '⌂', label: 'Overview Dashboard', tab: 'overview', sub: 'Ringkasan pengajuan gambar, persetujuan Balai, dan progres per lokasi pekerjaan.' },
-      { icon: '0', label: 'Shop Drawing MC-0', tab: 'tahap', filter: 'MC-0', sub: 'Daftar pengajuan gambar untuk tahap MC-0.' },
-      { icon: '1', label: 'Shop Drawing MC-1', tab: 'tahap', filter: 'MC-1', sub: 'Daftar pengajuan gambar untuk tahap MC-1.' },
+      { icon: '⌂', label: 'Overview Dashboard', tab: 'overview', sub: 'Ringkasan pengajuan gambar, persetujuan Balai, progres lokasi, dan tracking durasi review.' },
+      { icon: '📑', label: 'Daftar Gambar', tab: 'daftar', sub: 'Tabel terpadu Modul Daftar Gambar mencakup MC-0, MC-1, MC-100, dan ABD.' },
+      { icon: '◈', label: 'MC-0', tab: 'tahap', filter: 'MC-0', sub: 'Daftar pengajuan gambar untuk tahap MC-0.' },
+      { icon: '◆', label: 'MC-1', tab: 'tahap', filter: 'MC-1', sub: 'Daftar pengajuan gambar untuk tahap MC-1.' },
       { icon: '✓', label: 'MC-100', tab: 'tahap', filter: 'MC-100', sub: 'Daftar pengajuan gambar untuk tahap MC-100.' },
       { icon: '▤', label: 'ABD', tab: 'tahap', filter: 'ABD', sub: 'Daftar pengajuan gambar As-Built Drawing (ABD).' },
-      { icon: '⏱', label: 'Tracking Review', tab: 'review', sub: 'Monitoring durasi review (selisih Tgl. Kirim & Tgl. Kembali) Konsultan & Balai.' },
-      { icon: '📑', label: 'Daftar Gambar', tab: 'daftar', sub: 'Tabel terpadu Modul Daftar Gambar mencakup MC-0, MC-1, MC-100, dan ABD.' }
+      { icon: '↗', label: 'Buka Google Sheet', href: 'https://docs.google.com/spreadsheets/d/1-swLCm247F3ajl46pVFrNwzDb3lA3GfGecvieUg7DHQ/edit' }
     ];
 
     function showToast(msg) {
@@ -950,6 +1002,10 @@
       b.innerHTML = `<b>${item.icon}</b><span class="txt">${item.label}</span>`;
       b.title = item.label;
       b.onclick = () => {
+        if (item.href) {
+          window.open(item.href, '_blank');
+          return;
+        }
         curBtn = b;
         n.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
         $('pageTitle').textContent = item.label;
@@ -1010,13 +1066,14 @@
     function showTab(tabId, filterTahap) {
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
       $('tab-' + tabId).classList.add('active');
-      if (tabId === 'tahap' && filterTahap) {
+      if (tabId === 'overview') {
+        renderOverview();
+        renderReviewTable();
+      } else if (tabId === 'tahap' && filterTahap) {
         activeTahapFilter = filterTahap;
         $('tahapTableTitle').textContent = `Daftar Pengajuan — ${filterTahap}`;
         $('searchTahap').value = '';
         renderTahapTable();
-      } else if (tabId === 'review') {
-        renderReviewTable();
       } else if (tabId === 'daftar') {
         renderDaftarTable();
       }
@@ -1117,8 +1174,8 @@
     function renderTahapTable() {
       const q = $('searchTahap').value.toLowerCase();
       const filtered = currentData.review.filter(r =>
-        String(r.tahap).toUpperCase() === activeTahapFilter.toUpperCase() &&
-        `${r.no} ${r.lokasi} ${r.judul}`.toLowerCase().includes(q)
+        r.tahap === activeTahapFilter &&
+        `${r.no} ${r.lokasi} ${r.judul} ${r.status}`.toLowerCase().includes(q)
       );
 
       if (!filtered.length) {
@@ -1126,13 +1183,13 @@
         return;
       }
 
-      $('tahapBody').innerHTML = filtered.map((r, i) => `
+      $('tahapBody').innerHTML = filtered.map((r, idx) => `
         <tr>
-          <td>${i + 1}</td>
+          <td>${idx + 1}</td>
           <td><strong>${r.no}</strong></td>
           <td>${r.lokasi}</td>
           <td>${r.judul}</td>
-          <td class="text-right">${r.lembar ?? '-'}</td>
+          <td class="text-right">${r.lembar}</td>
           <td>${r.kirimK}</td>
           <td>${r.kembaliK}</td>
           <td>${statusBadge(r.status)}</td>
@@ -1140,8 +1197,32 @@
       `).join('');
     }
 
-    // ================= RENDER TABEL TRACKING REVIEW =================
+    // ================= RENDER TABEL TRACKING REVIEW & METRIK =================
     function renderReviewTable() {
+      const validDurs = [];
+      let pendingCount = 0;
+      let anomaliCount = 0;
+
+      currentData.review.forEach(r => {
+        const dk = Number(r.durK);
+        const db = Number(r.durB);
+        if (!isNaN(dk) && dk >= 0) validDurs.push(dk);
+        if (!isNaN(db) && db >= 0) validDurs.push(db);
+        const stStr = String(r.status || '');
+        if (stStr.includes('Pending') || stStr.includes('Belum')) pendingCount++;
+        if (stStr.includes('Anomali') || (!isNaN(dk) && dk < 0) || (!isNaN(db) && db < 0)) anomaliCount++;
+      });
+
+      const avgDur = validDurs.length ? (validDurs.reduce((a, b) => a + b, 0) / validDurs.length).toFixed(1) + ' hr' : '-';
+      const minDur = validDurs.length ? Math.min(...validDurs) + ' hr' : '-';
+      const maxDur = validDurs.length ? Math.max(...validDurs) + ' hr' : '-';
+
+      $('metricAvg').textContent = avgDur;
+      $('metricMin').textContent = minDur;
+      $('metricMax').textContent = maxDur;
+      $('metricPending').textContent = pendingCount;
+      $('metricAnomali').textContent = anomaliCount;
+
       const q = $('searchReview').value.toLowerCase();
       const st = $('filterStatusReview').value;
       const filtered = currentData.review.filter(r =>
