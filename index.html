@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" data-theme="dark">
 <head>
@@ -722,10 +723,34 @@
       }
 
       .topbar {
-        flex-wrap: nowrap;
-        align-items: flex-start;
-        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
         margin-bottom: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1 1 100%;
+      }
+
+      .topbar h1 {
+        font-size: 1.15rem;
+        line-height: 1.25;
+      }
+
+      .topbar p {
+        display: none;
+      }
+
+      .status-pill {
+        font-size: 0.7rem;
+        padding: 5px 10px;
+        white-space: nowrap;
+        margin-left: 50px;
       }
 
       .topbar-left {
@@ -1642,3 +1667,4 @@
   </script>
 </body>
 </html>
+```
