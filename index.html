@@ -778,6 +778,65 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
+    /* Modal Preview PDF / DWG */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 200;
+      padding: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 1000px;
+      height: 86vh;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .modal-head h4 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .modal-body {
+      flex: 1;
+      background: #0b1022;
+      position: relative;
+    }
+    .modal-body iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     /* ================= TOMBOL & BACKDROP MOBILE ================= */
     .mobile-menu-btn {
       display: none;
@@ -1300,7 +1359,62 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 7: ARSIP & PEMBACA PDF / DWG (GOOGLE DRIVE) -->
+    <section id="tab-arsip" class="tab-section">
+      <div class="glass">
+        <div class="table-header">
+          <h3>Arsip Gambar (PDF &amp; DWG — Google Drive)</h3>
+          <div class="filters">
+            <input
+              type="text"
+              class="search-input"
+              id="searchArsip"
+              placeholder="Cari nama file / folder..."
+              oninput="renderArsipTable()"
+            />
+            <select class="select-input" id="filterExtArsip" onchange="renderArsipTable()">
+              <option value="">Semua Format</option>
+              <option value="PDF">PDF</option>
+              <option value="DWG">DWG</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Format</th>
+                <th>Nama File</th>
+                <th>Folder</th>
+                <th class="text-right">Ukuran</th>
+                <th>Update</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="arsipBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Modal Preview File Google Drive -->
+  <div class="modal-overlay" id="fileModal" onclick="if(event.target===this) closeFileModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4 id="modalFileName">Preview File</h4>
+        <div class="modal-actions">
+          <a id="modalDownloadBtn" class="page-btn" target="_blank" rel="noopener" style="text-decoration:none;background:var(--accent-blue);color:#fff;border:0;">Unduh</a>
+          <button class="page-btn" onclick="closeFileModal()">✕ Tutup</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <iframe id="modalFrame" src="" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -1465,6 +1579,7 @@
       { icon: '◆', label: 'MC-1', tab: 'tahap', filter: 'MC-1', sub: 'Daftar pengajuan gambar untuk tahap MC-1.' },
       { icon: '✓', label: 'MC-100', tab: 'tahap', filter: 'MC-100', sub: 'Daftar pengajuan gambar untuk tahap MC-100.' },
       { icon: '▤', label: 'ABD', tab: 'tahap', filter: 'ABD', sub: 'Daftar pengajuan gambar As-Built Drawing (ABD).' },
+      { icon: '📂', label: 'Arsip PDF & DWG', tab: 'arsip', sub: 'Pembaca & daftar file PDF dan DWG langsung dari folder Google Drive.' },
       { icon: '↗', label: 'Buka Google Sheet', href: 'https://docs.google.com/spreadsheets/d/1-swLCm247F3ajl46pVFrNwzDb3lA3GfGecvieUg7DHQ/edit' }
     ];
 
@@ -1591,6 +1706,8 @@
         renderTahapTable();
       } else if (tabId === 'daftar') {
         renderDaftarTable();
+      } else if (tabId === 'arsip') {
+        renderArsipTable();
       }
     }
 
@@ -1819,15 +1936,22 @@
       `).join('');
     }
 
-    // ================= RENDER MODUL DAFTAR GAMBAR =================
-    function resetDaftarPage() { daftarPage = 1; renderDaftarTable(); }
-    function changeDaftarPage(delta) { daftarPage += delta; renderDaftarTable(); }
+    // ================= RENDER MODUL DAFTAR GAMBAR & PAGINATION =================
+    function resetDaftarPage() {
+      daftarPage = 1;
+      renderDaftarTable();
+    }
+
+    function changeDaftarPage(delta) {
+      daftarPage += delta;
+      renderDaftarTable();
+    }
 
     function renderDaftarTable() {
       const q = $('searchDaftar').value.toLowerCase();
       const th = $('filterTahapDaftar').value;
       const filtered = currentData.daftar.filter(r =>
-        `${r.lokasi} ${r.noGbr} ${r.nama} ${r.pic}`.toLowerCase().includes(q) &&
+        `${r.no} ${r.tahap} ${r.lokasi} ${r.noGbr} ${r.nama} ${r.pic}`.toLowerCase().includes(q) &&
         (!th || String(r.tahap) === th)
       );
 
@@ -1839,11 +1963,16 @@
       const pageItems = filtered.slice(start, start + DAFTAR_PAGE_SIZE);
 
       $('daftarInfo').textContent = filtered.length
-        ? `Menampilkan ${start + 1}–${start + pageItems.length} dari ${filtered.length} data`
-        : 'Tidak ada data yang cocok';
+        ? `Menampilkan ${start + 1}–${Math.min(start + DAFTAR_PAGE_SIZE, filtered.length)} dari ${filtered.length} gambar`
+        : 'Menampilkan 0 data';
       $('pageIndicator').textContent = `Hal ${daftarPage} / ${totalPages}`;
       $('prevPageBtn').disabled = daftarPage <= 1;
       $('nextPageBtn').disabled = daftarPage >= totalPages;
+
+      if (!pageItems.length) {
+        $('daftarBody').innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px;">Tidak ada data yang cocok dengan filter.</td></tr>`;
+        return;
+      }
 
       $('daftarBody').innerHTML = pageItems.map(r => `
         <tr>
@@ -1852,9 +1981,57 @@
           <td>${r.lokasi}</td>
           <td><strong>${r.noGbr}</strong></td>
           <td>${r.nama}</td>
-          <td><span class="badge b-green">${r.pic}</span></td>
+          <td>${r.pic}</td>
         </tr>
       `).join('');
+    }
+
+    // ================= RENDER ARSIP & PEMBACA PDF / DWG =================
+    let driveFilesList = [];
+
+    function openFileModal(name, previewUrl, downloadUrl) {
+      $('modalFileName').textContent = name;
+      $('modalFrame').src = previewUrl;
+      $('modalDownloadBtn').href = downloadUrl;
+      $('fileModal').classList.add('open');
+    }
+
+    function closeFileModal() {
+      $('fileModal').classList.remove('open');
+      $('modalFrame').src = '';
+    }
+
+    function renderArsipTable() {
+      const q = $('searchArsip').value.toLowerCase();
+      const ext = $('filterExtArsip').value;
+      const filtered = driveFilesList.filter(f =>
+        `${f.name} ${f.folder}`.toLowerCase().includes(q) &&
+        (!ext || f.ext === ext)
+      );
+
+      if (!filtered.length) {
+        $('arsipBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px;">${driveFilesList.length ? 'Tidak ada file yang cocok dengan filter.' : 'Hubungkan URL Google Apps Script (/exec) untuk memuat file PDF & DWG dari Google Drive.'}</td></tr>`;
+        return;
+      }
+
+      $('arsipBody').innerHTML = filtered.map((f, idx) => {
+        const badgeCls = f.ext === 'PDF' ? 'b-rose' : 'b-blue';
+        const safeName = f.name.replace(/'/g, "\\'");
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><span class="badge ${badgeCls}">${f.ext}</span></td>
+            <td><strong>${f.name}</strong></td>
+            <td>${f.folder}</td>
+            <td class="text-right">${f.size}</td>
+            <td>${f.updated}</td>
+            <td style="white-space:nowrap;display:flex;gap:6px;">
+              <button class="page-btn" onclick="openFileModal('${safeName}', '${f.previewUrl}', '${f.downloadUrl}')">${f.ext === 'PDF' ? '👁 Baca' : 'ℹ Lihat'}</button>
+              <a class="page-btn" href="${f.downloadUrl}" target="_blank" rel="noopener" style="text-decoration:none;">⬇ Unduh</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // ================= SINKRONISASI GOOGLE APPS SCRIPT (/exec) =================
@@ -1915,28 +2092,57 @@
 
         if (liveReview.length) currentData.review = liveReview;
         if (liveDaftar.length) currentData.daftar = liveDaftar;
+        if (Array.isArray(data.driveFiles)) driveFilesList = data.driveFiles;
+        // Baca angka aktual dari tabel Ringkasan per Tahap (B14:J19)
+        const rt = data.ringkasanTahap || [];
+        if (rt.length >= 5) {
+          let totalSet = 0, totalLembar = 0, approvedBalai = 0;
+          let posKontraktor = 0, posKonsultan = 0, posBalai = 0, revisi = 0;
 
-        const calc = data.calc || [];
-        if (calc.length >= 6) {
-          currentData.kpi.totalLembar = cleanNum(calc[1]?.[1]);
-          currentData.kpi.mc0 = cleanNum(calc[2]?.[1]);
-          currentData.kpi.mc1 = cleanNum(calc[3]?.[1]);
-          currentData.kpi.mc100 = cleanNum(calc[4]?.[1]);
-          currentData.kpi.abd = cleanNum(calc[5]?.[1]);
-          currentData.kpi.approvedBalai = cleanNum(calc[4]?.[11]);
-          currentData.kpi.statusDist = [
-            cleanNum(calc[1]?.[11]),
-            cleanNum(calc[2]?.[11]),
-            cleanNum(calc[3]?.[11]),
-            cleanNum(calc[4]?.[11]),
-            cleanNum(calc[5]?.[11])
-          ];
+          const parseRow = (row) => ({
+            label: String(row?.[0] || '').trim(),
+            set: cleanNum(row?.[1]),
+            lembar: cleanNum(row?.[2]),
+            appBalai: cleanNum(row?.[4]),
+            rev: cleanNum(row?.[5]),
+            pKont: cleanNum(row?.[6]),
+            pKons: cleanNum(row?.[7]),
+            pBal: cleanNum(row?.[8])
+          });
+
+          const stageRows = rt.map(parseRow).filter(r =>
+            ['MC-0', 'MC-1', 'MC-100', 'ABD'].includes(r.label)
+          );
+
+          const getVal = (lbl, key) => stageRows.find(r => r.label === lbl)?.[key] || 0;
+
+          currentData.kpi.mc0 = getVal('MC-0', 'lembar');
+          currentData.kpi.mc1 = getVal('MC-1', 'lembar');
+          currentData.kpi.mc100 = getVal('MC-100', 'lembar');
+          currentData.kpi.abd = getVal('ABD', 'lembar');
+
+          stageRows.forEach(r => {
+            totalSet += r.set;
+            totalLembar += r.lembar;
+            approvedBalai += r.appBalai;
+            revisi += r.rev;
+            posKontraktor += r.pKont;
+            posKonsultan += r.pKons;
+            posBalai += r.pBal;
+          });
+
+          currentData.kpi.totalPengajuan = totalSet;
+          currentData.kpi.totalLembar = totalLembar;
+          currentData.kpi.approvedBalai = approvedBalai;
+          currentData.kpi.masterTotal = liveDaftar.length || currentData.kpi.masterTotal;
+          currentData.kpi.statusDist = [posKontraktor, posKonsultan, posBalai, approvedBalai, revisi];
         }
 
         renderOverview();
         renderTahapTable();
         renderReviewTable();
         renderDaftarTable();
+        renderArsipTable();
 
         dot.className = 'dot';
         txt.textContent = `Live • Update ${data.updatedAt || new Date().toLocaleTimeString('id-ID')}`;
