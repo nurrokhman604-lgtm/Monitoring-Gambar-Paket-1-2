@@ -695,6 +695,28 @@
     .b-amber { background: rgba(251, 191, 36, 0.22); color: #f59e0b; }
     .b-rose { background: rgba(251, 113, 133, 0.22); color: #f43f5e; }
 
+    /* Dropdown Edit Status Langsung */
+    .status-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      outline: none;
+      background-color: var(--input-bg);
+      color: var(--fg);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .status-select:hover { border-color: var(--accent-blue); }
+    .status-select.b-green { background: rgba(52, 211, 153, 0.2); color: #10b981; border-color: rgba(52, 211, 153, 0.35); }
+    .status-select.b-rose { background: rgba(251, 113, 133, 0.22); color: #f43f5e; border-color: rgba(251, 113, 133, 0.35); }
+    .status-select.b-amber { background: rgba(251, 191, 36, 0.22); color: #f59e0b; border-color: rgba(251, 191, 36, 0.35); }
+    .status-select.b-blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+    .status-select option { background: #0f172a; color: #fff; }
+
     /* Pagination */
     .pagination {
       display: flex;
@@ -1663,6 +1685,58 @@
       return `<span class="badge b-blue">${t}</span>`;
     }
 
+    const STATUS_OPTIONS = [
+      'Selesai Review',
+      'Pending Konsultan',
+      'Pending Balai',
+      'Belum Dikirim ke Balai',
+      'Anomali Tanggal'
+    ];
+
+    function statusClass(s) {
+      const t = String(s || '');
+      if (t.includes('Selesai')) return 'b-green';
+      if (t.includes('Anomali')) return 'b-rose';
+      if (t.includes('Pending') || t.includes('Belum')) return 'b-amber';
+      return 'b-blue';
+    }
+
+    function renderStatusSelect(tahap, no, currentStatus) {
+      const opts = STATUS_OPTIONS.map(opt =>
+        `<option value="${opt}" ${String(currentStatus).includes(opt) ? 'selected' : ''}>${opt}</option>`
+      ).join('');
+      return `<select class="status-select ${statusClass(currentStatus)}" onchange="updateStatus('${tahap}', '${no}', this.value)">${opts}</select>`;
+    }
+
+    async function updateStatus(tahap, no, newStatus) {
+      const item = currentData.review.find(r => String(r.tahap) === String(tahap) && String(r.no) === String(no));
+      if (!item) return;
+
+      item.status = newStatus;
+      renderReviewTable();
+      renderTahapTable();
+
+      const url = $('gasUrlInput').value.trim();
+      if (!url) {
+        showToast(`Status ${tahap} No.${no} diubah ke "${newStatus}" (lokal/preview).`);
+        return;
+      }
+
+      try {
+        showToast(`Menyimpan status ${tahap} No.${no} ke Google Sheet...`);
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'updateStatus', tahap, no, status: newStatus })
+        });
+        showToast(`Status ${tahap} No.${no} berhasil dikirim ke Google Sheet!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan ke Google Sheet. Cek URL Web App Anda.');
+      }
+    }
+
     // ================= RENDER TABEL PER TAHAP =================
     function renderTahapTable() {
       const q = $('searchTahap').value.toLowerCase();
@@ -1740,7 +1814,7 @@
           <td>${r.kirimB}</td>
           <td>${r.kembaliB}</td>
           <td class="text-right">${r.durB}</td>
-          <td>${statusBadge(r.status)}</td>
+          <td>${renderStatusSelect(r.tahap, r.no, r.status)}</td>
         </tr>
       `).join('');
     }
@@ -1887,4 +1961,3 @@
   </script>
 </body>
 </html>
-```
