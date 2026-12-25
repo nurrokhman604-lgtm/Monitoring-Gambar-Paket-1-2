@@ -1140,6 +1140,7 @@
         type="url"
         id="gasUrlInput"
         class="sync-input"
+        value="https://script.google.com/macros/s/AKfycbzzwFxS6i3n7ZpruBgO3Wi5XeRiZ8r6Hfgwo5DfEKzQGFespatwWZpsx5TOtrO6FNV6/exec"
         placeholder="Tempel URL Web App (/exec) untuk sinkronisasi live..."
       />
       <button class="action-btn" id="syncBtn">Hubungkan &amp; Sinkron</button>
@@ -2163,6 +2164,8 @@
       renderDaftarTable();
       n.querySelector('button').click();
       hideLater(4000);
+      // Otomatis hubungkan & sinkronkan data live saat halaman dibuka
+      refreshData();
     };
   </script>
 </body>
