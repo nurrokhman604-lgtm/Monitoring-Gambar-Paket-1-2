@@ -557,9 +557,110 @@
     /* Charts Grid */
     .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: 1.15fr 1.05fr 0.9fr;
       gap: 16px;
       margin-bottom: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1180px) {
+      .charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .calendar-box {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .chart-box h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 245px;
+      width: 100%;
+    }
+
+    /* Kalender Bulanan */
+    .calendar-box {
+      display: flex;
+      flex-direction: column;
+    }
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .cal-head h3 {
+      margin-bottom: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cal-nav button {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--fg);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+    }
+    .cal-nav button:hover {
+      border-color: var(--accent-blue);
+    }
+    .cal-month-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      flex: 1;
+    }
+    .cal-dow {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .cal-day {
+      font-size: 0.76rem;
+      padding: 6px 0;
+      border-radius: 8px;
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      place-items: center;
+    }
+    .cal-day.empty {
+      background: transparent;
+    }
+    .cal-day.weekend {
+      color: var(--accent-rose);
+      opacity: 0.9;
+    }
+    .cal-day.today {
+      background: var(--btn-grad, linear-gradient(135deg, #3b82f6, #2563eb));
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
     }
 
     .chart-box h3 {
@@ -1081,6 +1182,49 @@
         text-align: center;
       }
     }
+
+    /* ================= GAYA CETAK LAPORAN RAPAT (PDF) ================= */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        display: block !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      aside#s, .sidebar-backdrop, .mobile-menu-btn, .sync-bar, .export-actions, .filters, .pagination, .toast, .modal-overlay {
+        display: none !important;
+      }
+      main {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .glass {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        color: #111827 !important;
+        break-inside: avoid;
+        margin-bottom: 14px !important;
+      }
+      .kpi-label, .kpi-sub, .topbar p, .mini-metric-label {
+        color: #475569 !important;
+      }
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+      }
+      td, th {
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #111827 !important;
+      }
+      .table-wrap {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .tab-section { display: none !important; }
+      .tab-section.active { display: block !important; }
+    }
   </style>
 </head>
 <body>
@@ -1130,6 +1274,10 @@
       <div class="status-pill">
         <span class="dot preview" id="syncDot"></span>
         <span id="syncText">Snapshot Data (Preview)</span>
+      </div>
+      <div class="export-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="page-btn" onclick="exportCSV()" title="Unduh data tabel dalam format CSV/Excel">⬇ Export CSV</button>
+        <button class="page-btn" onclick="window.print()" title="Cetak atau simpan laporan sebagai PDF">🖨 Cetak PDF</button>
       </div>
     </header>
 
@@ -1184,11 +1332,24 @@
             <canvas id="chartStatus"></canvas>
           </div>
         </div>
+        <div class="glass calendar-box">
+          <div class="cal-head">
+            <h3>Kalender</h3>
+            <div class="cal-nav">
+              <button type="button" onclick="changeCalMonth(-1)" title="Bulan sebelumnya">‹</button>
+              <button type="button" onclick="changeCalMonth(0)" title="Hari ini" style="width:auto;padding:0 8px;font-size:0.68rem;">Hari Ini</button>
+              <button type="button" onclick="changeCalMonth(1)" title="Bulan berikutnya">›</button>
+            </div>
+          </div>
+          <div class="cal-month-label" id="calMonthLabel">Desember 2026</div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
       </div>
 
-      <div class="glass">
+      <!-- Rekap Progres per Lokasi Pekerjaan -->
+      <div class="glass" style="margin-bottom: 18px;">
         <div class="table-header">
-          <h3>Jumlah Lembar per Lokasi</h3>
+          <h3>Rekap Progres per Lokasi Pekerjaan</h3>
         </div>
         <div class="table-wrap">
           <table>
@@ -1196,11 +1357,11 @@
               <tr>
                 <th>No.</th>
                 <th>Lokasi Pekerjaan</th>
-                <th class="text-right">Set Pengajuan</th>
-                <th class="text-right">Total Lembar</th>
-                <th class="text-right">Disetujui Balai</th>
-                <th class="text-right">% Porsi</th>
-                <th>Visual</th>
+                <th class="text-right">Set</th>
+                <th class="text-right">Lembar</th>
+                <th class="text-right">Disetujui</th>
+                <th class="text-right">Porsi</th>
+                <th>Progres</th>
               </tr>
             </thead>
             <tbody id="lokasiBody"></tbody>
@@ -1208,16 +1369,40 @@
         </div>
       </div>
 
-      <!-- Bagian Tracking Durasi Review (Digabung ke dalam Overview Dashboard) -->
-      <div class="glass" style="margin-top: 18px;">
+      <!-- Rekap Beban Kerja & Performa per PIC -->
+      <div class="glass" style="margin-bottom: 18px;">
         <div class="table-header">
-          <h3>Tracking Durasi Review (Konsultan &amp; Balai)</h3>
+          <h3>Rekap Beban Kerja per PIC (Daftar Gambar)</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Nama PIC</th>
+                <th class="text-right">MC-0</th>
+                <th class="text-right">MC-1</th>
+                <th class="text-right">MC-100</th>
+                <th class="text-right">ABD</th>
+                <th class="text-right">Total Gambar</th>
+                <th>Porsi Beban</th>
+              </tr>
+            </thead>
+            <tbody id="picBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tracking Durasi Review & SLA -->
+      <div class="glass">
+        <div class="table-header">
+          <h3>Tracking Durasi Review &amp; SLA</h3>
           <div class="filters">
             <input
               type="text"
               class="search-input"
               id="searchReview"
-              placeholder="Cari No. Pengajuan / Lokasi / Judul..."
+              placeholder="Cari Tahap / No / Lokasi / Judul..."
               oninput="renderReviewTable()"
             />
             <select class="select-input" id="filterStatusReview" onchange="renderReviewTable()">
@@ -1230,12 +1415,10 @@
             </select>
           </div>
         </div>
-
-        <!-- Ringkasan Metrik Kecil Tracking Durasi Review -->
         <div class="review-metrics-grid">
           <div class="mini-metric">
             <div class="mini-metric-label">Rata-rata Durasi</div>
-            <div class="mini-metric-val" id="metricAvg" style="color: var(--accent-blue);">-</div>
+            <div class="mini-metric-val" id="metricAvg">-</div>
           </div>
           <div class="mini-metric">
             <div class="mini-metric-label">Tercepat</div>
@@ -1243,33 +1426,36 @@
           </div>
           <div class="mini-metric">
             <div class="mini-metric-label">Terlama</div>
-            <div class="mini-metric-val" id="metricMax" style="color: var(--accent-indigo);">-</div>
+            <div class="mini-metric-val" id="metricMax" style="color: var(--accent-amber);">-</div>
           </div>
           <div class="mini-metric">
-            <div class="mini-metric-label">Pending Review</div>
-            <div class="mini-metric-val" id="metricPending" style="color: var(--accent-amber);">-</div>
+            <div class="mini-metric-label">Pending / Belum</div>
+            <div class="mini-metric-val" id="metricPending" style="color: var(--accent-blue);">0</div>
           </div>
           <div class="mini-metric">
             <div class="mini-metric-label">Anomali Tanggal</div>
-            <div class="mini-metric-val" id="metricAnomali" style="color: var(--accent-rose);">-</div>
+            <div class="mini-metric-val" id="metricAnomali" style="color: var(--accent-rose);">0</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Overdue SLA (&gt;5/7 hr)</div>
+            <div class="mini-metric-val" id="metricOverdue" style="color: var(--accent-rose);">0</div>
           </div>
         </div>
-
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Tahap</th>
-                <th>No. Pengajuan</th>
+                <th>No.</th>
                 <th>Lokasi</th>
                 <th>Judul Gambar</th>
-                <th>Kirim Konsultan</th>
-                <th>Kembali Konsultan</th>
-                <th class="text-right">Durasi (Hr)</th>
+                <th>Kirim Kons.</th>
+                <th>Kembali Kons.</th>
+                <th class="text-right">Dur. Kons.</th>
                 <th>Kirim Balai</th>
                 <th>Kembali Balai</th>
-                <th class="text-right">Durasi (Hr)</th>
-                <th>Status Review</th>
+                <th class="text-right">Dur. Balai</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody id="reviewBody"></tbody>
@@ -1278,7 +1464,7 @@
       </div>
     </section>
 
-    <!-- TAB 2-5: PENGAJUAN PER TAHAP (MC-0, MC-1, MC-100, ABD) -->
+    <!-- TAB 2-5: DAFTAR PENGAJUAN PER TAHAP (MC-0, MC-1, MC-100, ABD) -->
     <section id="tab-tahap" class="tab-section">
       <div class="glass">
         <div class="table-header">
@@ -1288,7 +1474,7 @@
               type="text"
               class="search-input"
               id="searchTahap"
-              placeholder="Cari No. Pengajuan / Lokasi / Judul..."
+              placeholder="Cari No / Lokasi / Judul / Status..."
               oninput="renderTahapTable()"
             />
           </div>
@@ -1573,6 +1759,9 @@
     const DAFTAR_PAGE_SIZE = 8;
     let chartTahap, chartStatus;
 
+    const SLA_KONSULTAN_DAYS = 5;
+    const SLA_BALAI_DAYS = 7;
+
     const MENU_ITEMS = [
       { icon: '⌂', label: 'Overview Dashboard', tab: 'overview', sub: 'Ringkasan pengajuan gambar, persetujuan Balai, progres lokasi, dan tracking durasi review.' },
       { icon: '📑', label: 'Daftar Gambar', tab: 'daftar', sub: 'Tabel terpadu Modul Daftar Gambar mencakup MC-0, MC-1, MC-100, dan ABD.' },
@@ -1724,22 +1913,102 @@
       $('kpiMaster').textContent = k.masterTotal;
 
       const sumLembar = currentData.lokasi.reduce((acc, l) => acc + l.lembar, 0) || 1;
-      $('lokasiBody').innerHTML = currentData.lokasi.map((l, idx) => {
-        const pct = ((l.lembar / sumLembar) * 100).toFixed(1);
+      const lokasiEl = $('lokasiBody');
+      if (lokasiEl) {
+        lokasiEl.innerHTML = currentData.lokasi.map((l, idx) => {
+          const pct = ((l.lembar / sumLembar) * 100).toFixed(1);
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${l.nama}</strong></td>
+              <td class="text-right">${l.set}</td>
+              <td class="text-right">${l.lembar}</td>
+              <td class="text-right">${l.approved}</td>
+              <td class="text-right">${pct}%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderPicSummary();
+      renderCharts();
+    }
+
+    // ================= REKAP BEBAN KERJA PER PIC =================
+    function renderPicSummary() {
+      const el = $('picBody');
+      if (!el) return;
+      const map = {};
+      let totalAll = 0;
+
+      (currentData.daftar || []).forEach(r => {
+        const pic = String(r.pic || 'Tanpa PIC').trim() || 'Tanpa PIC';
+        if (!map[pic]) map[pic] = { mc0: 0, mc1: 0, mc100: 0, abd: 0, total: 0 };
+        const th = String(r.tahap || '').trim();
+        if (th === 'MC-0') map[pic].mc0++;
+        else if (th === 'MC-1') map[pic].mc1++;
+        else if (th === 'MC-100') map[pic].mc100++;
+        else if (th === 'ABD') map[pic].abd++;
+        map[pic].total++;
+        totalAll++;
+      });
+
+      const rows = Object.entries(map).sort((a, b) => b[1].total - a[1].total);
+      if (!rows.length) {
+        el.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">Belum ada data PIC pada Modul Daftar Gambar.</td></tr>`;
+        return;
+      }
+
+      el.innerHTML = rows.map(([pic, s], idx) => {
+        const pct = totalAll ? ((s.total / totalAll) * 100).toFixed(1) : '0.0';
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><strong>${l.nama}</strong></td>
-            <td class="text-right">${l.set}</td>
-            <td class="text-right">${l.lembar}</td>
-            <td class="text-right">${l.approved}</td>
-            <td class="text-right">${pct}%</td>
-            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div></td>
+            <td><strong>${pic}</strong></td>
+            <td class="text-right">${s.mc0}</td>
+            <td class="text-right">${s.mc1}</td>
+            <td class="text-right">${s.mc100}</td>
+            <td class="text-right">${s.abd}</td>
+            <td class="text-right"><strong>${s.total}</strong></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+                <span style="font-size:0.74rem;color:var(--muted);min-width:38px;text-align:right;">${pct}%</span>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
+    }
 
-      renderCharts();
+    // ================= EXPORT CSV (EXCEL) =================
+    function exportCSV() {
+      const rows = [
+        ['Tahap', 'No. Pengajuan', 'Lokasi', 'Judul Gambar', 'Kirim Konsultan', 'Kembali Konsultan', 'Durasi Kons. (hr)', 'Kirim Balai', 'Kembali Balai', 'Durasi Balai (hr)', 'Status Review']
+      ];
+      (currentData.review || []).forEach(r => {
+        rows.push([
+          r.tahap, r.no, r.lokasi, r.judul,
+          r.kirimK, r.kembaliK, r.durK,
+          r.kirimB, r.kembaliB, r.durB, r.status
+        ]);
+      });
+
+      const csvContent = rows
+        .map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Monitoring_Gambar_Oplah4_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Laporan CSV berhasil diunduh!');
     }
 
     function renderCharts() {
@@ -1887,6 +2156,7 @@
       const validDurs = [];
       let pendingCount = 0;
       let anomaliCount = 0;
+      let overdueCount = 0;
 
       currentData.review.forEach(r => {
         const dk = Number(r.durK);
@@ -1896,6 +2166,7 @@
         const stStr = String(r.status || '');
         if (stStr.includes('Pending') || stStr.includes('Belum')) pendingCount++;
         if (stStr.includes('Anomali') || (!isNaN(dk) && dk < 0) || (!isNaN(db) && db < 0)) anomaliCount++;
+        if ((!isNaN(dk) && dk > SLA_KONSULTAN_DAYS) || (!isNaN(db) && db > SLA_BALAI_DAYS)) overdueCount++;
       });
 
       const avgDur = validDurs.length ? (validDurs.reduce((a, b) => a + b, 0) / validDurs.length).toFixed(1) + ' hr' : '-';
@@ -1907,6 +2178,7 @@
       $('metricMax').textContent = maxDur;
       $('metricPending').textContent = pendingCount;
       $('metricAnomali').textContent = anomaliCount;
+      if ($('metricOverdue')) $('metricOverdue').textContent = overdueCount;
 
       const q = $('searchReview').value.toLowerCase();
       const st = $('filterStatusReview').value;
@@ -1920,6 +2192,14 @@
         return;
       }
 
+      const formatDurCell = (val, limit) => {
+        const num = Number(val);
+        if (!isNaN(num) && num > limit) {
+          return `${num} <span class="badge b-rose" style="margin-left:4px;">+${num - limit} hr</span>`;
+        }
+        return val;
+      };
+
       $('reviewBody').innerHTML = filtered.map(r => `
         <tr>
           <td><span class="badge ${r.tahap === 'MC-0' ? 'b-blue' : 'b-indigo'}">${r.tahap}</span></td>
@@ -1928,10 +2208,10 @@
           <td>${r.judul}</td>
           <td>${r.kirimK}</td>
           <td>${r.kembaliK}</td>
-          <td class="text-right">${r.durK}</td>
+          <td class="text-right">${formatDurCell(r.durK, SLA_KONSULTAN_DAYS)}</td>
           <td>${r.kirimB}</td>
           <td>${r.kembaliB}</td>
-          <td class="text-right">${r.durB}</td>
+          <td class="text-right">${formatDurCell(r.durB, SLA_BALAI_DAYS)}</td>
           <td>${renderStatusSelect(r.tahap, r.no, r.status)}</td>
         </tr>
       `).join('');
@@ -2105,38 +2385,39 @@
             set: cleanNum(row?.[1]),
             lembar: cleanNum(row?.[2]),
             appBalai: cleanNum(row?.[4]),
-            rev: cleanNum(row?.[5]),
-            pKont: cleanNum(row?.[6]),
-            pKons: cleanNum(row?.[7]),
-            pBal: cleanNum(row?.[8])
+            revisi: cleanNum(row?.[5]),
+            posKontraktor: cleanNum(row?.[6]),
+            posKonsultan: cleanNum(row?.[7]),
+            posBalai: cleanNum(row?.[8])
           });
 
-          const stageRows = rt.map(parseRow).filter(r =>
-            ['MC-0', 'MC-1', 'MC-100', 'ABD'].includes(r.label)
-          );
+          const rMC0 = parseRow(rt[1]);
+          const rMC1 = parseRow(rt[2]);
+          const rMC100 = parseRow(rt[3]);
+          const rABD = parseRow(rt[4]);
 
-          const getVal = (lbl, key) => stageRows.find(r => r.label === lbl)?.[key] || 0;
-
-          currentData.kpi.mc0 = getVal('MC-0', 'lembar');
-          currentData.kpi.mc1 = getVal('MC-1', 'lembar');
-          currentData.kpi.mc100 = getVal('MC-100', 'lembar');
-          currentData.kpi.abd = getVal('ABD', 'lembar');
-
-          stageRows.forEach(r => {
+          [rMC0, rMC1, rMC100, rABD].forEach(r => {
             totalSet += r.set;
             totalLembar += r.lembar;
             approvedBalai += r.appBalai;
-            revisi += r.rev;
-            posKontraktor += r.pKont;
-            posKonsultan += r.pKons;
-            posBalai += r.pBal;
+            revisi += r.revisi;
+            posKontraktor += r.posKontraktor;
+            posKonsultan += r.posKonsultan;
+            posBalai += r.posBalai;
           });
 
-          currentData.kpi.totalPengajuan = totalSet;
+          currentData.kpi.totalPengajuan = totalSet || currentData.kpi.totalPengajuan;
           currentData.kpi.totalLembar = totalLembar;
+          currentData.kpi.mc0 = rMC0.lembar;
+          currentData.kpi.mc1 = rMC1.lembar;
+          currentData.kpi.mc100 = rMC100.lembar;
+          currentData.kpi.abd = rABD.lembar;
           currentData.kpi.approvedBalai = approvedBalai;
-          currentData.kpi.masterTotal = liveDaftar.length || currentData.kpi.masterTotal;
           currentData.kpi.statusDist = [posKontraktor, posKonsultan, posBalai, approvedBalai, revisi];
+        }
+
+        if (liveDaftar.length) {
+          currentData.kpi.masterTotal = liveDaftar.length;
         }
 
         renderOverview();
@@ -2147,18 +2428,69 @@
 
         dot.className = 'dot';
         txt.textContent = `Live • Update ${data.updatedAt || new Date().toLocaleTimeString('id-ID')}`;
-        showToast('Berhasil terhubung ke Google Sheets (Live)!');
+        showToast('Data berhasil disinkronkan!');
       } catch (err) {
-        console.warn('Gagal fetch live, fallback snapshot:', err);
+        console.error('Gagal sinkronisasi:', err);
         dot.className = 'dot preview';
-        txt.textContent = 'Snapshot Data (URL/CORS gagal)';
-        showToast('Gagal mengambil data live. Pastikan URL /exec & akses Anyone.');
+        txt.textContent = 'Gagal Sync (Snapshot)';
+        showToast('Gagal mengambil data live. Pastikan URL Web App aktif.');
       }
+    }
+
+    // ================= KALENDER BULANAN =================
+    let calDate = new Date();
+
+    function changeCalMonth(delta) {
+      if (delta === 0) {
+        calDate = new Date();
+      } else {
+        calDate.setMonth(calDate.getMonth() + delta);
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = $('calGrid');
+      const label = $('calMonthLabel');
+      if (!grid || !label) return;
+
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      const monthNames = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      label.textContent = `${monthNames[month]} ${year}`;
+
+      const dows = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      const firstDay = new Date(year, month, 1).getDay(); // 0=Min, 1=Sen, ...
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const today = new Date();
+      const isThisMonth = today.getFullYear() === year && today.getMonth() === month;
+
+      for (let i = 0; i < offset; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dow = (offset + d - 1) % 7; // 5=Sab, 6=Min
+        const isToday = isThisMonth && d === today.getDate();
+        const isWeekend = dow === 5 || dow === 6;
+        const cls = ['cal-day', isToday ? 'today' : '', !isToday && isWeekend ? 'weekend' : ''].filter(Boolean).join(' ');
+        html += `<div class="${cls}">${d}</div>`;
+      }
+
+      grid.innerHTML = html;
     }
 
     // ================= INISIALISASI =================
     window.onload = function () {
       initPaletteSwitcher();
+      renderCalendar();
       renderOverview();
       renderReviewTable();
       renderDaftarTable();
